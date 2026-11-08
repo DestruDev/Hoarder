@@ -7,7 +7,6 @@ import { limitCatalogBySection } from '@/lib/catalog-sections';
 import { fetchAnilistCatalog } from './anilist';
 import { fetchItunesCatalog } from './itunes';
 import { fetchSteamCatalog } from './steam';
-import { fetchTmdbCatalog } from './tmdb';
 import { fetchTvmazeCatalog } from './tvmaze';
 
 function catalogKey(item: Pick<NewCatalogItem, 'title' | 'mediaType'>): string {
@@ -102,7 +101,6 @@ function sampleFallback(remote: NewCatalogItem[]): NewCatalogItem[] {
 
 const CATALOG_REMOTE_SOURCES = [
   { name: 'AniList', fetch: fetchAnilistCatalog },
-  { name: 'TMDB', fetch: fetchTmdbCatalog },
   { name: 'TVMaze', fetch: fetchTvmazeCatalog },
   { name: 'iTunes', fetch: fetchItunesCatalog },
   { name: 'Steam', fetch: fetchSteamCatalog },

@@ -72,7 +72,7 @@ export const catalog = sqliteTable('catalog', {
   creator: text('creator'),
   synopsis: text('synopsis'),
   releaseDate: text('release_date'),
-  // Where the row came from ('anilist', 'tmdb-movie', 'tmdb-tv', 'tvmaze', 'steam', 'itunes')
+  // Where the row came from ('anilist', 'tvmaze', 'steam', 'itunes'; older rows may say 'tmdb-movie' or 'tmdb-tv')
   // and that source's id. Null for rows saved before search existed.
   source: text('source'),
   externalId: text('external_id'),

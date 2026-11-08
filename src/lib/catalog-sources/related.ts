@@ -6,7 +6,6 @@ import { fetchJson, mapInBatches } from './http';
 import { searchBook, searchComic, searchMovie } from './itunes';
 import { isoDateFromLooseDate, seasonFromIsoDate } from './metadata';
 import { attachStoreDetails, steamCoverUrl } from './steam';
-import { mapPoster, tmdbApiKey } from './tmdb';
 import { mapShow, type TvmazeShow } from './tvmaze';
 
 export type RelatedMedia = {
@@ -306,18 +305,6 @@ function commonsImage(entity: WikidataEntity): string | null {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=400`;
 }
 
-async function fetchTmdbMoviePoster(tmdbId: string): Promise<Partial<NewCatalogItem> | null> {
-  const apiKey = tmdbApiKey();
-  if (!apiKey) {
-    return null;
-  }
-
-  const url = `https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(apiKey)}`;
-  const payload = (await fetchJson(url)) as { poster_path?: string | null };
-  const coverImageUrl = mapPoster(payload.poster_path);
-  return coverImageUrl ? { coverImageUrl } : null;
-}
-
 const ANILIST_SEARCH_QUERY = `
 query ($search: String, $type: MediaType) {
   Media(search: $search, type: $type, isAdult: false) {
@@ -362,11 +349,8 @@ async function lookupDetails(
       )) as TvmazeShow;
       return mapShow(show);
     }
-    case 'movie': {
-      const tmdbId = claimString(entity, 'P4947');
-      const poster = tmdbId ? await fetchTmdbMoviePoster(tmdbId) : null;
-      return poster ?? (await searchMovie(base.title));
-    }
+    case 'movie':
+      return searchMovie(base.title);
     case 'book':
       return searchBook(base.title);
     case 'comic':

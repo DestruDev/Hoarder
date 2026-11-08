@@ -6,7 +6,6 @@ import { isAbortError } from './http';
 import { dedupeCatalogItems } from './index';
 import { searchItunesBooks } from './itunes';
 import { hydrateSteamEntry, searchSteam } from './steam';
-import { hydrateTmdbEntry, searchTmdb, tmdbApiKey } from './tmdb';
 import { hydrateTvmazeEntry, searchTvmaze } from './tvmaze';
 
 // Results per media type per source. Enough to find what you typed, light enough to
@@ -41,14 +40,8 @@ function wantedSources(filter: MediaBrowseFilter): SearchSource[] {
     });
   }
 
-  if ((wants('movie') || wants('tv')) && tmdbApiKey()) {
-    sources.push({
-      name: 'TMDB',
-      run: (query, signal) =>
-        searchTmdb(query, { movie: wants('movie'), tv: wants('tv') }, PER_TYPE, signal),
-    });
-  } else if (wants('tv')) {
-    // No TMDB key: TV still works through TVMaze; movies need the key.
+  // Movies have no keyless search source; they come from the iTunes top chart.
+  if (wants('tv')) {
     sources.push({ name: 'TVMaze', run: (query, signal) => searchTvmaze(query, PER_TYPE, signal) });
   }
 
@@ -116,13 +109,10 @@ export async function searchRemoteCatalog(
   return { items: ranked, failed };
 }
 
-// Search results from TMDB, TVMaze and Steam carry only the basics; fetch the rest before the
+// Search results from TVMaze and Steam carry only the basics; fetch the rest before the
 // row is saved so the detail page has genres, episode counts and so on.
 export async function hydrateSearchEntry(entry: NewCatalogItem): Promise<NewCatalogItem> {
   try {
-    if (entry.source === 'tmdb-movie' || entry.source === 'tmdb-tv') {
-      return await hydrateTmdbEntry(entry);
-    }
     if (entry.source === 'steam') {
       return await hydrateSteamEntry(entry);
     }

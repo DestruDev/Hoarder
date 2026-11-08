@@ -177,7 +177,7 @@ function isAnime(show: TvmazeShow): boolean {
   return show.type === 'Animation' && show.language === 'Japanese';
 }
 
-// Keyless TV search for when there's no TMDB key. Results lack episode counts;
+// Keyless TV search. Results lack episode counts;
 // hydrateTvmazeEntry fills them in on open.
 export async function searchTvmaze(
   query: string,
