@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
-import type { ComicOrigin, ItemStatus, MediaType } from '@/lib/db/types';
+import { parseFavoriteIds, type ComicOrigin, type ItemStatus, type MediaType, type ReleaseStatus } from '@/lib/db/types';
 import { supabase } from '@/lib/supabase';
 
 // Online-only social data: usernames, follows, the activity feed and likes.
@@ -46,6 +46,32 @@ export type PublicProfile = {
   isFollowing: boolean;
   // Private: only followers see their activity. Public: any signed-in user can.
   isPrivate: boolean;
+  // 'YYYY-MM-DD' of the first day of the month the account was created.
+  joinedMonth: string | null;
+  // Favorite item sync_ids in order; resolve against getUserLibrary.
+  favoriteItemIds: string[];
+};
+
+// Another user's library row, as get_user_library returns it (no notes).
+export type LibraryEntry = {
+  syncId: string;
+  title: string;
+  mediaType: MediaType;
+  status: ItemStatus;
+  rating: number | null;
+  coverImageUrl: string | null;
+  releaseStatus: ReleaseStatus | null;
+  mangaOrigin: ComicOrigin | null;
+  totalEpisodes: number | null;
+  totalPages: number | null;
+  totalChapters: number | null;
+  currentEpisodes: number | null;
+  currentPages: number | null;
+  currentChapters: number | null;
+  dateAdded: string;
+  startDate: string | null;
+  finishDate: string | null;
+  updatedAt: string | null;
 };
 
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
@@ -336,6 +362,10 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile> {
     is_following: boolean;
     // Absent until the private-accounts migration is applied; treated as private.
     is_private?: boolean | null;
+    // Absent until the profile-stats migration is applied.
+    joined_month?: string | null;
+    // Absent until the profile-favorites migration is applied.
+    favorite_item_ids?: string | null;
   };
 
   return {
@@ -348,7 +378,51 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile> {
     followingCount: Number(row.following_count),
     isFollowing: row.is_following,
     isPrivate: row.is_private ?? true,
+    joinedMonth: row.joined_month ?? null,
+    favoriteItemIds: parseFavoriteIds(row.favorite_item_ids),
   };
+}
+
+// Another user's library. Empty if their account is private and you don't follow
+// them; the server applies the same rule as activity.
+export async function getUserLibrary(userId: string): Promise<LibraryEntry[]> {
+  const { data, error } = await client().rpc('get_user_library', { target: userId });
+  if (error) {
+    fail(error, 'Failed to load library');
+  }
+
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    syncId: row.sync_id as string,
+    title: row.title as string,
+    mediaType: row.media_type as MediaType,
+    status: row.status as ItemStatus,
+    rating: (row.rating as number | null) ?? null,
+    coverImageUrl: (row.cover_image_url as string | null) ?? null,
+    releaseStatus: (row.release_status as ReleaseStatus | null) ?? null,
+    mangaOrigin: (row.manga_origin as ComicOrigin | null) ?? null,
+    totalEpisodes: (row.total_episodes as number | null) ?? null,
+    totalPages: (row.total_pages as number | null) ?? null,
+    totalChapters: (row.total_chapters as number | null) ?? null,
+    currentEpisodes: (row.current_episodes as number | null) ?? null,
+    currentPages: (row.current_pages as number | null) ?? null,
+    currentChapters: (row.current_chapters as number | null) ?? null,
+    dateAdded: row.date_added as string,
+    startDate: (row.start_date as string | null) ?? null,
+    finishDate: (row.finish_date as string | null) ?? null,
+    updatedAt: (row.updated_at as string | null) ?? null,
+  }));
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+// "Joined March 2026" from a date or timestamp string; null if it can't be read.
+export function joinedLabel(value: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})/.exec(value ?? '');
+  const month = match ? Number(match[2]) : 0;
+  return match && month >= 1 && month <= 12 ? `Joined ${MONTH_NAMES[month - 1]} ${match[1]}` : null;
 }
 
 // Makes the signed-in account public or private (see PublicProfile.isPrivate).

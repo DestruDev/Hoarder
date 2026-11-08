@@ -44,7 +44,8 @@ export function sortLabel(key: SortKey): string {
 
 export type SortableEntry = {
   title: string;
-  library?: Item | null;
+  // Any library row, yours or someone else's (theirs has no local id or notes).
+  library?: Omit<Item, 'id' | 'notes'> | null;
   catalog?: CatalogItem | null;
 };
 

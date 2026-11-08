@@ -178,8 +178,16 @@ export function useMediaQuery() {
   return value;
 }
 
+// Lets a screen outside the tabs (e.g. someone else's list) reuse the search and
+// filter UI as if it were that tab. Set by MediaSearchRoot's `tab` prop.
+const ActiveTabOverride = createContext<string | null>(null);
+
 function useActiveTab(): string {
+  const override = useContext(ActiveTabOverride);
   const segments = useSegments();
+  if (override) {
+    return override;
+  }
   const tabsIndex = segments.indexOf('(tabs)');
   if (tabsIndex >= 0) {
     return segments[tabsIndex + 1] ?? 'index';
@@ -192,8 +200,9 @@ function isSearchTab(tab: string) {
   return tab === 'library' || tab === 'explore' || tab === 'settings';
 }
 
-export function MediaSearchRoot({ children }: { children: ReactNode }) {
-  const tab = useActiveTab();
+export function MediaSearchRoot({ children, tab: tabOverride }: { children: ReactNode; tab?: string }) {
+  const routeTab = useActiveTab();
+  const tab = tabOverride ?? routeTab;
   const [isSearching, setIsSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [feedFilter, setFeedFilter] = useState<FeedFilter>([]);
@@ -292,14 +301,16 @@ export function MediaSearchRoot({ children }: { children: ReactNode }) {
   const queryValue = useMemo(() => ({ query, feedFilter, browse }), [browse, feedFilter, query]);
 
   return (
-    <MediaSearchContext.Provider value={value}>
-      <MediaQueryContext.Provider value={queryValue}>
-        <View style={{ flex: 1 }}>
-          {children}
-          <HeaderFilterMenu visible={filterOpen} onClose={() => setFilterOpen(false)} />
-        </View>
-      </MediaQueryContext.Provider>
-    </MediaSearchContext.Provider>
+    <ActiveTabOverride.Provider value={tabOverride ?? null}>
+      <MediaSearchContext.Provider value={value}>
+        <MediaQueryContext.Provider value={queryValue}>
+          <View style={{ flex: 1 }}>
+            {children}
+            <HeaderFilterMenu visible={filterOpen} onClose={() => setFilterOpen(false)} />
+          </View>
+        </MediaQueryContext.Provider>
+      </MediaSearchContext.Provider>
+    </ActiveTabOverride.Provider>
   );
 }
 
@@ -1626,12 +1637,15 @@ export function TabSearchHeader({
   showFilter = false,
   showSearch = true,
   extraAction,
+  leftAction,
 }: {
   title: string;
   showFilter?: boolean;
   showSearch?: boolean;
   // A 44pt header button shown before the filter/search buttons.
   extraAction?: ReactNode;
+  // A 44pt header button on the left, e.g. Back on a pushed screen.
+  leftAction?: ReactNode;
 }) {
   const actionCount = (extraAction ? 1 : 0) + (showFilter ? 1 : 0) + (showSearch ? 1 : 0);
   const colors = useColors();
@@ -1639,7 +1653,9 @@ export function TabSearchHeader({
   const tab = useActiveTab();
   const { isSearching } = useMediaSearch();
   const [barVisible, setBarVisible] = useState(showSearch && isSearching);
+  // A pushed screen with its own header (leftAction) is always the current one.
   const isCurrentTab =
+    leftAction != null ||
     (title === 'Library' && tab === 'library') ||
     (title === 'Explore' && tab === 'explore') ||
     (title === 'Settings' && tab === 'settings');
@@ -1671,6 +1687,11 @@ export function TabSearchHeader({
               }}>
               {title}
             </Text>
+            {leftAction ? (
+              <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
+                {leftAction}
+              </View>
+            ) : null}
             <View
               style={{
                 position: 'absolute',

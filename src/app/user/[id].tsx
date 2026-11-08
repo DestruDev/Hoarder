@@ -5,11 +5,20 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 
 import { useAuth } from '@/components/auth-provider';
 import { ProfileAvatar } from '@/components/profile-avatar';
+import { ProfileFavorites, resolveFavorites } from '@/components/profile-favorites';
+import { ProfileStats } from '@/components/profile-stats';
 import { ActivityRow, FollowButton, FollowCounts } from '@/components/social';
 import { Screen, Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
-import { displayNameFor, getPublicProfile, setFollowing, type PublicProfile } from '@/lib/social';
+import {
+  displayNameFor,
+  getPublicProfile,
+  joinedLabel,
+  setFollowing,
+  type PublicProfile,
+} from '@/lib/social';
 import { useActivityFeed } from '@/lib/use-activity-feed';
+import { useProfileStats } from '@/lib/use-profile-stats';
 
 export default function UserScreen() {
   const colors = useColors();
@@ -22,6 +31,10 @@ export default function UserScreen() {
   const feed = useActivityFeed({ author: id });
   const { refresh } = feed;
 
+  // Their library comes from the server (which hides it if you can't see their
+  // activity); genres come from this device's catalog, so they may be partial.
+  const { stats, library, catalog, reload: loadStats } = useProfileStats(id, isSelf);
+
   const load = useCallback(async () => {
     try {
       setProfile(await getPublicProfile(id));
@@ -29,8 +42,8 @@ export default function UserScreen() {
     } catch (loadError: unknown) {
       setError(loadError instanceof Error ? loadError.message : 'Failed to load profile');
     }
-    await refresh();
-  }, [id, refresh]);
+    await Promise.all([refresh(), loadStats()]);
+  }, [id, refresh, loadStats]);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,7 +67,7 @@ export default function UserScreen() {
       });
       setError(null);
       // What we're allowed to see just changed.
-      await refresh();
+      await Promise.all([refresh(), loadStats()]);
     } catch (followError: unknown) {
       setError(followError instanceof Error ? followError.message : 'Failed to update follow');
     } finally {
@@ -87,43 +100,66 @@ export default function UserScreen() {
         onEndReached={() => void feed.loadMore()}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
-          <View style={{ paddingVertical: 16, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
-            {!profile && !error ? <ActivityIndicator color={colors.text} /> : null}
-            {profile ? (
-              <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <ProfileAvatar uri={profile.avatarUrl} size={64} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text style={{ fontSize: 18, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>
-                        {profile.displayName ?? (profile.username ? `@${profile.username}` : 'No name yet')}
-                      </Text>
-                      {profile.isPrivate ? (
-                        <Ionicons
-                          name="lock-closed"
-                          size={14}
-                          color={colors.textMuted}
-                          accessibilityLabel="Private account"
-                        />
+          <View>
+            <View style={{ paddingVertical: 16, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+              {!profile && !error ? <ActivityIndicator color={colors.text} /> : null}
+              {profile ? (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <ProfileAvatar uri={profile.avatarUrl} size={64} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text style={{ fontSize: 18, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>
+                          {profile.displayName ?? (profile.username ? `@${profile.username}` : 'No name yet')}
+                        </Text>
+                        {profile.isPrivate ? (
+                          <Ionicons
+                            name="lock-closed"
+                            size={14}
+                            color={colors.textMuted}
+                            accessibilityLabel="Private account"
+                          />
+                        ) : null}
+                      </View>
+                      {profile.displayName && profile.username ? (
+                        <Text style={{ color: colors.textMuted }}>@{profile.username}</Text>
                       ) : null}
                     </View>
-                    {profile.displayName && profile.username ? (
-                      <Text style={{ color: colors.textMuted }}>@{profile.username}</Text>
-                    ) : null}
+                    {isSelf ? null : (
+                      <FollowButton following={profile.isFollowing} busy={followBusy} onPress={toggleFollow} />
+                    )}
                   </View>
-                  {isSelf ? null : (
-                    <FollowButton following={profile.isFollowing} busy={followBusy} onPress={toggleFollow} />
-                  )}
-                </View>
-                {profile.description ? <Text>{profile.description}</Text> : null}
-                <FollowCounts
-                  userId={profile.userId}
-                  name={displayNameFor(profile)}
-                  followerCount={profile.followerCount}
-                  followingCount={profile.followingCount}
-                />
-              </>
+                  {profile.description ? <Text>{profile.description}</Text> : null}
+                  {joinedLabel(profile.joinedMonth) ? (
+                    <Text style={{ color: colors.textMuted, fontSize: 13 }}>{joinedLabel(profile.joinedMonth)}</Text>
+                  ) : null}
+                  <FollowCounts
+                    userId={profile.userId}
+                    name={displayNameFor(profile)}
+                    followerCount={profile.followerCount}
+                    followingCount={profile.followingCount}
+                  />
+                  {canSeeActivity && stats ? (
+                    <ProfileStats
+                      stats={stats}
+                      userId={id}
+                      emptyText={isSelf ? undefined : 'Nothing in their library yet.'}
+                    />
+                  ) : null}
+                  {canSeeActivity ? (
+                    <ProfileFavorites
+                      favorites={resolveFavorites(profile.favoriteItemIds, library)}
+                      catalog={catalog}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </View>
+            {profile && canSeeActivity ? (
+              <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', paddingTop: 16 }}>
+                Recent Activity
+              </Text>
             ) : null}
           </View>
         }

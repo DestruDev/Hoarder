@@ -165,6 +165,20 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
               contentStyle: { backgroundColor: 'transparent' },
             }}
           />
+          <Stack.Screen
+            name="edit-profile"
+            options={{
+              title: 'Edit Profile',
+              presentation: 'transparentModal',
+              animation: 'none',
+              headerShown: false,
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
+          <Stack.Screen
+            name="crop-avatar"
+            options={{ title: 'Move and Scale', presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
+          />
           <Stack.Screen name="form" options={{ title: 'Item' }} />
           <Stack.Screen name="debug" options={{ title: 'Debug' }} />
           <Stack.Screen name="preferences" options={{ title: 'Preferences' }} />
@@ -173,6 +187,8 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
           <Stack.Screen name="follows/[id]" options={{ title: 'Profile' }} />
           <Stack.Screen name="likes/[id]" options={{ title: 'Likes' }} />
           <Stack.Screen name="account" options={{ title: 'Account' }} />
+          <Stack.Screen name="stats/[kind]" options={{ title: 'Stats' }} />
+          <Stack.Screen name="list/[id]" options={{ title: 'Library', headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />

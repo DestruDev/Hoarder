@@ -41,7 +41,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Hoarder uses your photos so you can pick a profile picture.",
+          "cameraPermission": "Hoarder uses the camera so you can take a profile picture."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

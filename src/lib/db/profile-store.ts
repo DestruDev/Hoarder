@@ -4,7 +4,7 @@ import { getActiveUserId } from './active-user';
 import { notifyLocalWrite } from './changes';
 import { db } from './client';
 import { profile } from './schema';
-import type { Profile } from './types';
+import { parseFavoriteIds, type Profile } from './types';
 
 function normalize(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
@@ -22,6 +22,7 @@ export async function getProfile(): Promise<Profile> {
     name: row?.name ?? null,
     description: row?.description ?? null,
     avatarUrl: row?.avatarUrl ?? null,
+    favoriteItemIds: parseFavoriteIds(row?.favoriteItemIds),
   };
 }
 
@@ -30,7 +31,9 @@ export async function saveProfile(input: Profile): Promise<Profile> {
     name: normalize(input.name),
     description: normalize(input.description),
     avatarUrl: normalize(input.avatarUrl),
+    favoriteItemIds: parseFavoriteIds(input.favoriteItemIds.join(',')),
   };
+  const favoriteItemIds = nextProfile.favoriteItemIds.length > 0 ? nextProfile.favoriteItemIds.join(',') : null;
 
   const updatedAt = new Date().toISOString();
   await db
@@ -40,6 +43,7 @@ export async function saveProfile(input: Profile): Promise<Profile> {
       name: nextProfile.name,
       description: nextProfile.description,
       avatarUrl: nextProfile.avatarUrl,
+      favoriteItemIds,
       updatedAt,
     })
     .onConflictDoUpdate({
@@ -48,6 +52,7 @@ export async function saveProfile(input: Profile): Promise<Profile> {
         name: nextProfile.name,
         description: nextProfile.description,
         avatarUrl: nextProfile.avatarUrl,
+        favoriteItemIds,
         updatedAt,
       },
     });

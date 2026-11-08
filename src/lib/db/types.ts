@@ -64,6 +64,8 @@ export function isChapteredMediaType(
 
 export type Item = {
   id: number;
+  // Shared id across devices (null only for rows that predate sync).
+  syncId?: string | null;
   title: string;
   mediaType: MediaType;
   status: ItemStatus;
@@ -98,7 +100,16 @@ export type Profile = {
   name: string | null;
   description: string | null;
   avatarUrl: string | null;
+  // Item sync_ids, in display order, at most PROFILE_FAVORITE_LIMIT.
+  favoriteItemIds: string[];
 };
+
+export const PROFILE_FAVORITE_LIMIT = 3;
+
+export function parseFavoriteIds(value: string | null | undefined): string[] {
+  const ids = (value ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+  return [...new Set(ids)].slice(0, PROFILE_FAVORITE_LIMIT);
+}
 
 export const RATING_SYSTEMS = ['decimal', 'whole'] as const;
 

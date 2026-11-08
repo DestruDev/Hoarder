@@ -58,10 +58,11 @@ $$;
 -- Fixtures --------------------------------------------------------------------
 -- A = 0a (author), B = 0b (follower), C = 0c (outsider)
 
-insert into auth.users (id, email, aud, role) values
-  ('00000000-0000-4000-8000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000b', 'b@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000c', 'c@test.local', 'authenticated', 'authenticated');
+-- created_at has no column default (Supabase Auth sets it on signup), so set it here.
+insert into auth.users (id, email, aud, role, created_at) values
+  ('00000000-0000-4000-8000-00000000000a', 'a@test.local', 'authenticated', 'authenticated', now()),
+  ('00000000-0000-4000-8000-00000000000b', 'b@test.local', 'authenticated', 'authenticated', now()),
+  ('00000000-0000-4000-8000-00000000000c', 'c@test.local', 'authenticated', 'authenticated', now());
 
 -- Usernames -------------------------------------------------------------------
 
@@ -337,6 +338,128 @@ select pg_temp.check(
        where a.user_id = '00000000-0000-4000-8000-00000000000a') = 0,
   'Going private hides the activity (and its likes) from non-followers again');
 
+-- Profile stats: joined month and library (20261108000000_profile_stats.sql) -----------
+-- Here A is private again and B no longer follows A.
+
+select pg_temp.check(
+  (select joined_month from public.get_public_profile('00000000-0000-4000-8000-00000000000a'))
+    = date_trunc('month', now())::date,
+  'Profiles show the month the account joined, not the exact time');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+insert into public.items (sync_id, title, media_type, status, notes, date_added, updated_at) values
+  ('10000000-0000-4000-8000-000000000004', 'Gone', 'book', 'completed', 'secret', now()::text, now());
+update public.items set deleted_at = now(), updated_at = now() + interval '1 minute'
+  where sync_id = '10000000-0000-4000-8000-000000000004';
+select pg_temp.check(
+  exists (select 1 from public.get_user_library('00000000-0000-4000-8000-00000000000a') where title = 'Hades')
+  and not exists (select 1 from public.get_user_library('00000000-0000-4000-8000-00000000000a') where title = 'Gone'),
+  'A sees their own library, without deleted items');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.check(
+  (select count(*) from public.get_user_library('00000000-0000-4000-8000-00000000000a')) = 0,
+  'B cannot see a private account''s library without following');
+select pg_temp.check(
+  (select count(*) from public.items where user_id = '00000000-0000-4000-8000-00000000000a') = 0,
+  'items RLS still hides A''s rows from B directly');
+
+insert into public.follows (followee_id) values ('00000000-0000-4000-8000-00000000000a');
+select pg_temp.check(
+  exists (select 1 from public.get_user_library('00000000-0000-4000-8000-00000000000a') where title = 'Hades'),
+  'Following A shows B their library');
+select pg_temp.check(
+  not exists (
+    select 1 from information_schema.routines r
+    join information_schema.parameters p on p.specific_name = r.specific_name
+    where r.routine_schema = 'public' and r.routine_name = 'get_user_library'
+      and p.parameter_name = 'notes'),
+  'get_user_library never returns notes');
+delete from public.follows where followee_id = '00000000-0000-4000-8000-00000000000a';
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+update public.social_settings set is_private = false where user_id = auth.uid();
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.check(
+  exists (select 1 from public.get_user_library('00000000-0000-4000-8000-00000000000a') where title = 'Hades'),
+  'Anyone signed in sees a public account''s library');
+
+-- Profile favorites (20261108000001_profile_favorites.sql) ---------------------------
+-- A is public at this point.
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+update public.profiles
+  set favorite_item_ids = '10000000-0000-4000-8000-000000000003', updated_at = now() + interval '5 minutes'
+  where user_id = auth.uid();
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.check(
+  (select favorite_item_ids from public.get_public_profile('00000000-0000-4000-8000-00000000000a'))
+    = '10000000-0000-4000-8000-000000000003',
+  'Other users see A''s favorite ids on A''s profile');
+update public.profiles
+  set favorite_item_ids = null, updated_at = now() + interval '10 minutes'
+  where user_id = '00000000-0000-4000-8000-00000000000a';
+select pg_temp.check(
+  (select favorite_item_ids from public.get_public_profile('00000000-0000-4000-8000-00000000000a'))
+    = '10000000-0000-4000-8000-000000000003',
+  'B cannot change A''s favorites');
+
+-- Avatars (20261108000002_avatars.sql) ------------------------------------------------
+-- Rows are inserted straight into storage.objects, as the Storage API does after
+-- checking these same policies; no file is stored. Direct deletes are normally
+-- blocked by a Supabase trigger, so this transaction allows them to test the
+-- delete policy (rolled back with everything else).
+
+-- Bucket settings aren't readable by signed-in users (RLS), so check as admin.
+reset role;
+select pg_temp.check(
+  (select public and file_size_limit = 1048576 and allowed_mime_types = array['image/jpeg']
+   from storage.buckets where id = 'avatars'),
+  'The avatars bucket is public, JPEG only, 1 MB max');
+
+select set_config('storage.allow_delete_query', 'true', true);
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+insert into storage.objects (bucket_id, name, owner_id)
+  values ('avatars', '00000000-0000-4000-8000-00000000000a/avatar.jpg', auth.uid()::text);
+select pg_temp.check(
+  exists (select 1 from storage.objects
+          where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg'),
+  'A can upload an avatar into their own folder');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.check_denied(
+  $$insert into storage.objects (bucket_id, name)
+    values ('avatars', '00000000-0000-4000-8000-00000000000a/avatar.jpg')$$,
+  '42501', 'B cannot upload into A''s avatar folder');
+select pg_temp.check_denied(
+  $$insert into storage.objects (bucket_id, name) values ('avatars', 'avatar.jpg')$$,
+  '42501', 'Uploads outside a user folder are refused');
+update storage.objects set metadata = '{"replaced": true}'
+  where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg';
+delete from storage.objects
+  where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg';
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.check(
+  (select metadata is distinct from '{"replaced": true}'::jsonb from storage.objects
+   where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg'),
+  'B can neither replace nor remove A''s avatar');
+update storage.objects set metadata = '{"replaced": true}'
+  where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg';
+select pg_temp.check(
+  (select metadata = '{"replaced": true}'::jsonb from storage.objects
+   where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg'),
+  'A can replace their own avatar');
+delete from storage.objects
+  where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg';
+select pg_temp.check(
+  not exists (select 1 from storage.objects
+              where bucket_id = 'avatars' and name = '00000000-0000-4000-8000-00000000000a/avatar.jpg'),
+  'A can remove their own avatar');
+
 -- Signed out --------------------------------------------------------------------------
 
 reset role;
@@ -345,6 +468,16 @@ select pg_temp.check_denied($$select * from public.activities$$, '42501', 'anon 
 select pg_temp.check_denied($$select * from public.follows$$, '42501', 'anon cannot read follows');
 select pg_temp.check_denied($$select * from public.social_settings$$, '42501', 'anon cannot read privacy settings');
 select pg_temp.check_denied($$select * from public.get_feed()$$, '42501', 'anon cannot call get_feed');
+select pg_temp.check_denied(
+  $$select * from public.get_user_library('00000000-0000-4000-8000-00000000000a')$$,
+  '42501', 'anon cannot call get_user_library');
+select pg_temp.check_denied(
+  $$select public.joined_month('00000000-0000-4000-8000-00000000000a')$$,
+  '42501', 'anon cannot call joined_month');
+select pg_temp.check_denied(
+  $$insert into storage.objects (bucket_id, name)
+    values ('avatars', '00000000-0000-4000-8000-00000000000a/avatar.jpg')$$,
+  '42501', 'anon cannot upload avatars');
 reset role;
 
 rollback;
