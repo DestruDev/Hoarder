@@ -51,7 +51,27 @@ export function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString();
 }
 
+// "plans to watch Frieren", "plans to read Berserk", "plans to play Hades".
+function planVerb(mediaType: string): string {
+  switch (mediaType) {
+    case 'movie':
+    case 'tv':
+    case 'anime':
+      return 'plans to watch';
+    case 'book':
+    case 'comic':
+      return 'plans to read';
+    case 'game':
+      return 'plans to play';
+    default:
+      return 'plans to start';
+  }
+}
+
 function activityVerb(activity: FeedActivity): string {
+  if (activity.status === 'planning') {
+    return planVerb(activity.mediaType);
+  }
   if (activity.kind === 'added') {
     return `added to ${STATUS_LABELS[activity.status] ?? 'their library'}`;
   }
@@ -61,8 +81,6 @@ function activityVerb(activity: FeedActivity): string {
       return 'completed';
     case 'dropped':
       return 'dropped';
-    case 'planning':
-      return 'plans to start';
     default:
       return `moved to ${STATUS_LABELS[activity.status] ?? activity.status}`;
   }
