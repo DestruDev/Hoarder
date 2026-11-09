@@ -1,22 +1,24 @@
-import { mapMedia, MEDIA_FIELDS, type AnilistMedia } from '@/lib/catalog-sources/anilist';
+import { MEDIA_FIELDS, type AnilistMedia } from '@/lib/catalog-sources/anilist';
 import { isAbortError } from '@/lib/catalog-sources/http';
-import {
-  isChapteredMediaType,
-  type ItemStatus,
-  type NewCatalogItem,
-  type NewItemInput,
-} from '@/lib/db/types';
-import { catalogKey } from '@/lib/media-sort';
+import type { ItemStatus } from '@/lib/db/types';
+import { dateToIso, planImport, unixToIso, type ImportEntry, type ImportPlan } from '@/lib/list-import';
 
 // Import a user's anime and manga lists from AniList by username (Settings →
 // Account → Import from AniList). AniList lists are public by default, so this
 // needs no login or API key: one GraphQL request returns both lists with each
 // entry's status, score, progress and dates.
 //
-// This file is the fetch + the pure planning step (tested); writing the rows is
-// in lib/run-anilist-import.ts.
+// The planning step shared with the MyAnimeList import is lib/list-import.ts;
+// writing the rows is lib/run-list-import.ts.
 
-const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
+export const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
+
+// Title details saved with each imported entry (MAL import uses them too).
+export const IMPORT_MEDIA_FIELDS = `
+  ${MEDIA_FIELDS}
+  isAdult
+  studios(isMain: true) { nodes { name } }
+`;
 
 const LIST_FIELDS = `
   lists {
@@ -29,11 +31,7 @@ const LIST_FIELDS = `
       completedAt { year month day }
       createdAt
       updatedAt
-      media {
-        ${MEDIA_FIELDS}
-        isAdult
-        studios(isMain: true) { nodes { name } }
-      }
+      media { ${IMPORT_MEDIA_FIELDS} }
     }
   }
 `;
@@ -128,117 +126,32 @@ const STATUS_MAP: Record<string, ItemStatus> = {
   PLANNING: 'planning',
 };
 
-function fuzzyToIso(date: FuzzyDate | undefined): string | null {
-  if (!date?.year || !date.month || !date.day) {
-    return null;
-  }
-  const iso = new Date(Date.UTC(date.year, date.month - 1, date.day));
-  return Number.isNaN(iso.getTime()) ? null : iso.toISOString();
+function toImportEntry(entry: AnilistListEntry, kind: 'anime' | 'comic'): ImportEntry {
+  return {
+    kind,
+    status: (entry.status && STATUS_MAP[entry.status]) || null,
+    score: entry.score ?? null,
+    progress: entry.progress ?? null,
+    notes: entry.notes ?? null,
+    startDate: dateToIso(entry.startedAt?.year, entry.startedAt?.month, entry.startedAt?.day),
+    finishDate: dateToIso(entry.completedAt?.year, entry.completedAt?.month, entry.completedAt?.day),
+    createdAt: unixToIso(entry.createdAt),
+    updatedAt: unixToIso(entry.updatedAt),
+    media: entry.media ?? null,
+  };
 }
-
-function unixToIso(seconds: number | null | undefined): string | null {
-  return seconds && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
-}
-
-// AniList scores 0 means unscored; Hoarder scores run 1.0–10.0.
-function mapScore(score: number | null | undefined): number | null {
-  if (!score || score <= 0) {
-    return null;
-  }
-  return Math.round(Math.min(10, Math.max(1, score)) * 10) / 10;
-}
-
-export type PlannedImport = {
-  item: NewItemInput & { updatedAt: string };
-  catalog: NewCatalogItem;
-};
-
-export type ImportPlan = {
-  toAdd: PlannedImport[];
-  // Already in your library (same type and title); left untouched.
-  alreadyInLibrary: number;
-  // Novels, music, adult titles, or entries AniList returned without a title.
-  unsupported: number;
-};
-
-// Decides what to add. Titles already in the library are skipped, never
-// overwritten, so running the import twice is harmless.
-//
-// Imports never show up in feeds. The server only posts activity for items
-// whose updated_at is within the last 7 days (items_record_activity), so every
-// imported row's updated_at is AniList's own "last updated" time capped to
-// before that window. AniList often has no timestamps for older entries; those
-// fall back to the finish or start date, then to the cap.
-const FEED_WINDOW_MS = 8 * 24 * 60 * 60 * 1000;
 
 export function planAnilistImport(
   lists: AnilistLists,
   existing: { title: string; mediaType: string }[],
-  now: string = new Date().toISOString(),
+  now?: string,
 ): ImportPlan {
-  const taken = new Set(existing.map(catalogKey));
-  const quietBefore = new Date(Date.parse(now) - FEED_WINDOW_MS).toISOString();
-  const toAdd: PlannedImport[] = [];
-  let alreadyInLibrary = 0;
-  let unsupported = 0;
-
-  const sources: ['anime' | 'comic', AnilistListEntry[]][] = [
-    ['anime', lists.anime],
-    ['comic', lists.manga],
-  ];
-
-  for (const [mediaType, entries] of sources) {
-    for (const entry of entries) {
-      const status = entry.status ? STATUS_MAP[entry.status] : undefined;
-      const catalog = entry.media && !entry.media.isAdult ? mapMedia(entry.media, mediaType) : null;
-      if (!catalog || !status) {
-        unsupported += 1;
-        continue;
-      }
-
-      const key = catalogKey(catalog);
-      if (taken.has(key)) {
-        alreadyInLibrary += 1;
-        continue;
-      }
-      // The same title can't be added twice from one import either.
-      taken.add(key);
-
-      const progress = entry.progress != null && entry.progress > 0 ? entry.progress : null;
-      const dateAdded = unixToIso(entry.createdAt) ?? unixToIso(entry.updatedAt) ?? now;
-      const startDate = fuzzyToIso(entry.startedAt);
-      const finishDate = fuzzyToIso(entry.completedAt);
-      const lastUpdated = unixToIso(entry.updatedAt) ?? unixToIso(entry.createdAt) ?? finishDate ?? startDate;
-      // ISO strings compare chronologically.
-      const updatedAt = lastUpdated && lastUpdated < quietBefore ? lastUpdated : quietBefore;
-      toAdd.push({
-        catalog,
-        item: {
-          title: catalog.title,
-          mediaType: catalog.mediaType,
-          status,
-          rating: mapScore(entry.score),
-          notes: entry.notes?.trim() || null,
-          coverImageUrl: catalog.coverImageUrl ?? null,
-          releaseStatus: catalog.releaseStatus ?? null,
-          mangaOrigin: catalog.mangaOrigin ?? null,
-          totalEpisodes: catalog.totalEpisodes ?? null,
-          totalPages: null,
-          totalChapters: catalog.totalChapters ?? null,
-          currentEpisodes: mediaType === 'anime' ? progress : null,
-          currentPages: null,
-          // AniList counts manga progress in chapters; American comics are tracked
-          // in pages here, so their progress isn't carried over.
-          currentChapters:
-            mediaType === 'comic' && isChapteredMediaType('comic', catalog.mangaOrigin) ? progress : null,
-          dateAdded,
-          startDate,
-          finishDate,
-          updatedAt,
-        },
-      });
-    }
-  }
-
-  return { toAdd, alreadyInLibrary, unsupported };
+  return planImport(
+    [
+      ...lists.anime.map((entry) => toImportEntry(entry, 'anime')),
+      ...lists.manga.map((entry) => toImportEntry(entry, 'comic')),
+    ],
+    existing,
+    now,
+  );
 }

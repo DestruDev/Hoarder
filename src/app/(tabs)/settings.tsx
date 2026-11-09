@@ -53,7 +53,7 @@ export default function SettingsScreen() {
       id: 'account',
       title: 'Account',
       detail: username ? `@${username}` : undefined,
-      keywords: 'account username handle social follow privacy private public import anilist',
+      keywords: 'account username handle social follow privacy private public import anilist myanimelist mal',
       onPress: () => router.push('/account'),
     },
     {

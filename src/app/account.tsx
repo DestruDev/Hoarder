@@ -144,24 +144,34 @@ export default function AccountScreen() {
       <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
         Import
       </Text>
-      <Pressable
-        onPress={() => router.push('/import-anilist')}
-        accessibilityRole="button"
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderWidth: 1,
-          borderRadius: 10,
-          paddingHorizontal: 14,
-          paddingVertical: 12,
-        }}>
-        <Ionicons name="download-outline" size={20} color={colors.text} />
-        <Text style={{ flex: 1 }}>Import from AniList</Text>
-        <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
-      </Pressable>
+      <View style={{ gap: 8 }}>
+        {(
+          [
+            ['anilist', 'Import from AniList'],
+            ['mal', 'Import from MyAnimeList'],
+          ] as const
+        ).map(([source, label]) => (
+          <Pressable
+            key={source}
+            onPress={() => router.push({ pathname: '/import/[source]', params: { source } })}
+            accessibilityRole="button"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderWidth: 1,
+              borderRadius: 10,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+            }}>
+            <Ionicons name="download-outline" size={20} color={colors.text} />
+            <Text style={{ flex: 1 }}>{label}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
+          </Pressable>
+        ))}
+      </View>
       <Text style={{ color: colors.textMuted, fontSize: 12 }}>
         Bring in your anime and manga lists with their statuses, scores and progress.
       </Text>
