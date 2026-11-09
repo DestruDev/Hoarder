@@ -61,11 +61,16 @@ export default function SettingsScreen() {
       title: 'Preferences',
       onPress: () => router.push('/preferences'),
     },
-    {
-      id: 'debug',
-      title: 'Debug',
-      onPress: () => router.push('/debug'),
-    },
+    // Developer tools; see app/debug.tsx.
+    ...(__DEV__
+      ? [
+          {
+            id: 'debug',
+            title: 'Debug',
+            onPress: () => router.push('/debug'),
+          },
+        ]
+      : []),
   ];
 
   const visibleSettings = settings.filter((setting) =>

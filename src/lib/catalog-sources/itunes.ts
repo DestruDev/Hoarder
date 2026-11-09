@@ -224,11 +224,6 @@ async function lookupItunesMovie(title: string): Promise<ItunesSearchResult | un
   return payload.results?.find((result) => result.artworkUrl100);
 }
 
-export async function lookupItunesMovieCover(title: string): Promise<string | null> {
-  const match = await lookupItunesMovie(title);
-  return itunesArtwork(match?.artworkUrl100);
-}
-
 export async function searchMovie(title: string): Promise<NewCatalogItem | null> {
   const match = await lookupItunesMovie(title);
   const coverImageUrl = itunesArtwork(match?.artworkUrl100);

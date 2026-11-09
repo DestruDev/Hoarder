@@ -93,30 +93,6 @@ export function progressCountLabel(
   return null;
 }
 
-export function progressValueLabel(
-  current?: number | null,
-  total?: number | null,
-  completed = false,
-): string | null {
-  const hasTotal = total != null && total >= 0;
-  const effectiveCurrent = completed && hasTotal ? total : current;
-  const hasCurrent = effectiveCurrent != null && effectiveCurrent >= 0;
-
-  if (hasCurrent && hasTotal) {
-    return `${effectiveCurrent} / ${total}`;
-  }
-
-  if (hasTotal) {
-    return String(total);
-  }
-
-  if (hasCurrent) {
-    return String(effectiveCurrent);
-  }
-
-  return null;
-}
-
 export function libraryCountLabel(
   mediaType: MediaType,
   {

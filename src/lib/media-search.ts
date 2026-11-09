@@ -270,19 +270,6 @@ export function matchesMediaName(title: string | null | undefined, query: string
   return matchesSearchText(title, query);
 }
 
-export function matchesAnySearchText(
-  query: string,
-  ...parts: Array<string | null | undefined>
-): boolean {
-  const normalizedQuery = query.trim().toLowerCase();
-
-  if (!normalizedQuery) {
-    return true;
-  }
-
-  return parts.some((part) => matchesSearchText(part, query));
-}
-
 export function matchesMediaTypeFilter(
   item: { mediaType: MediaType; mangaOrigin?: ComicOrigin | null },
   filter: MediaBrowseFilter,
@@ -341,10 +328,3 @@ export function feedScopeFor(filter: FeedFilter): 'all' | 'your' | 'following' {
   return 'all';
 }
 
-export function matchesFeedSearch(
-  item: { title?: string | null; body?: string | null; mediaTitle?: string | null },
-  query: string,
-  catalogTitle?: string | null,
-): boolean {
-  return matchesAnySearchText(query, catalogTitle, item.mediaTitle, item.body, item.title);
-}

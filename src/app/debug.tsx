@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -58,7 +58,16 @@ function updateProgress(progress: SeedProgress) {
   });
 }
 
-export default function DebugScreen() {
+// Developer tools (clear library, reseed) only exist in development builds.
+// Clearing soft-deletes every item and syncs, so it must never reach a release.
+export default function DebugRoute() {
+  if (!__DEV__) {
+    return <Redirect href="/settings" />;
+  }
+  return <DebugScreen />;
+}
+
+function DebugScreen() {
   const colors = useColors();
   const [job, setJob] = useState(debugJob);
 

@@ -179,7 +179,6 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
             name="crop-avatar"
             options={{ title: 'Move and Scale', presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
           />
-          <Stack.Screen name="form" options={{ title: 'Item' }} />
           <Stack.Screen name="debug" options={{ title: 'Debug' }} />
           <Stack.Screen name="preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="people" options={{ title: 'Find People' }} />

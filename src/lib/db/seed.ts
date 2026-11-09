@@ -293,15 +293,6 @@ export async function seedItems(onProgress?: OnSeedProgress): Promise<Item[]> {
   return seeded;
 }
 
-export async function seedIfEmpty(): Promise<Item[]> {
-  const existing = await getItems();
-  if (existing.length > 0) {
-    return existing;
-  }
-
-  return seedItems();
-}
-
 export async function clearLibrary(): Promise<number> {
   const existing = await getItems();
   // Soft delete so the clear syncs to every device on this account.

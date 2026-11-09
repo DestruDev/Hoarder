@@ -62,10 +62,6 @@ export async function getCatalogItemById(id: number): Promise<CatalogItem | unde
   return item;
 }
 
-export async function updateCatalogCover(id: number, coverImageUrl: string): Promise<void> {
-  await db.update(catalog).set({ coverImageUrl }).where(eq(catalog.id, id));
-}
-
 export async function findCatalogItemByTitleAndType(
   title: string,
   mediaType: MediaType,
