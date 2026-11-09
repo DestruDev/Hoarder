@@ -5,8 +5,15 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
 
+// Rows shown as soon as a section opens; the rest are added in batches after
+// the open animation, so a 300+ title section opens instantly instead of
+// building every row (and cover) before it can move.
+const FIRST_BATCH = 24;
+const BATCH = 40;
+
 // A status section (In Progress, Completed, ...) that expands and collapses,
-// used by your Library and by profile lists.
+// used by your Library and by profile lists. Pass children as a function of
+// `limit` to render rows progressively.
 export function LibraryStatusGroup({
   title,
   count,
@@ -20,7 +27,7 @@ export function LibraryStatusGroup({
   open: boolean;
   canToggle: boolean;
   onToggle: () => void;
-  children: ReactNode;
+  children: ReactNode | ((limit: number) => ReactNode);
 }) {
   const colors = useColors();
   const highlight = useRef(new Animated.Value(0)).current;
@@ -28,6 +35,30 @@ export function LibraryStatusGroup({
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
   const [shown, setShown] = useState(open);
   const [contentHeight, setContentHeight] = useState(0);
+  const [limit, setLimit] = useState(FIRST_BATCH);
+
+  useEffect(() => {
+    // Collapsing drops back to the first batch right away: the header you just
+    // tapped sits above those rows, so the ones removed are off screen, and the
+    // close animation then only has to resize a short list instead of re-laying
+    // out hundreds of rows every frame.
+    if (!open) {
+      setLimit(FIRST_BATCH);
+      return;
+    }
+    if (!shown) {
+      return;
+    }
+    if (limit >= count) {
+      return;
+    }
+    // Wait out the open animation before the first batch, then one per frame.
+    const timer = setTimeout(
+      () => setLimit((current) => current + BATCH),
+      limit === FIRST_BATCH ? 260 : 16,
+    );
+    return () => clearTimeout(timer);
+  }, [count, limit, open, shown]);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +185,7 @@ export function LibraryStatusGroup({
                 setContentHeight(nextHeight);
               }
             }}>
-            {children}
+            {typeof children === 'function' ? children(limit) : children}
           </View>
         </Animated.View>
       ) : null}

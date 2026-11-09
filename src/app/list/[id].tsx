@@ -169,7 +169,7 @@ function ProfileList() {
                   onToggle={() =>
                     setCollapsed((current) => ({ ...current, [group.status]: !current[group.status] }))
                   }>
-                  {group.rows.map((row) => (
+                  {(limit) => group.rows.slice(0, limit).map((row) => (
                     <ListRow
                       key={'id' in row ? `local:${row.id}` : row.syncId}
                       row={row}

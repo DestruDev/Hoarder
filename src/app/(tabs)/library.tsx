@@ -247,11 +247,13 @@ export default function LibraryScreen() {
             open={isSearching || isExpanded(group.status)}
             canToggle={!isSearching}
             onToggle={() => toggleStatus(group.status)}>
-            {libraryView === 'card' ? (
-              <MediaPosterGrid>{group.items.map(renderItem)}</MediaPosterGrid>
-            ) : (
-              group.items.map(renderItem)
-            )}
+            {(limit) =>
+              libraryView === 'card' ? (
+                <MediaPosterGrid>{group.items.slice(0, limit).map(renderItem)}</MediaPosterGrid>
+              ) : (
+                group.items.slice(0, limit).map(renderItem)
+              )
+            }
           </LibraryStatusGroup>
         ))
       )}
