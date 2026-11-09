@@ -107,6 +107,32 @@ export async function createItem(input: NewItemInput): Promise<Item> {
   return created;
 }
 
+// Bulk insert for imports. Unlike createItem, each row keeps the updatedAt it
+// came with (the source's own "last updated" time; see lib/anilist-import.ts).
+// One local-write notification at the end, so sync uploads the batch in one pass.
+export async function importItems(inputs: (NewItemInput & { updatedAt: string })[]): Promise<number> {
+  const userId = getActiveUserId();
+  // Stays well under SQLite's bound-parameter limit (~25 columns per row).
+  const CHUNK = 40;
+  let inserted = 0;
+
+  for (let start = 0; start < inputs.length; start += CHUNK) {
+    const rows = inputs.slice(start, start + CHUNK).map((input) => ({
+      ...input,
+      userId,
+      syncId: randomUUID(),
+      dateAdded: input.dateAdded ?? input.updatedAt,
+    }));
+    await db.insert(items).values(rows);
+    inserted += rows.length;
+  }
+
+  if (inserted > 0) {
+    notifyLocalWrite();
+  }
+  return inserted;
+}
+
 export async function updateItem(
   id: number,
   input: Partial<NewItemInput>,

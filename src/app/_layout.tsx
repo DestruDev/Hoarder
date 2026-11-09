@@ -187,6 +187,7 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
           <Stack.Screen name="follows/[id]" options={{ title: 'Profile' }} />
           <Stack.Screen name="likes/[id]" options={{ title: 'Likes' }} />
           <Stack.Screen name="account" options={{ title: 'Account' }} />
+          <Stack.Screen name="import-anilist" options={{ title: 'Import from AniList' }} />
           <Stack.Screen name="stats/[kind]" options={{ title: 'Stats' }} />
           <Stack.Screen name="list/[id]" options={{ title: 'Library', headerShown: false }} />
         </Stack.Protected>

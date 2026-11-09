@@ -140,6 +140,31 @@ export default function AccountScreen() {
           : 'Anyone signed in can see your activity on your profile, without following you.'}
       </Text>
       {privacyError ? <Text style={{ color: colors.danger }}>{privacyError}</Text> : null}
+
+      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
+        Import
+      </Text>
+      <Pressable
+        onPress={() => router.push('/import-anilist')}
+        accessibilityRole="button"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: 10,
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+        }}>
+        <Ionicons name="download-outline" size={20} color={colors.text} />
+        <Text style={{ flex: 1 }}>Import from AniList</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
+      </Pressable>
+      <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+        Bring in your anime and manga lists with their statuses, scores and progress.
+      </Text>
     </ScreenScrollView>
   );
 }
