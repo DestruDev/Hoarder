@@ -1,5 +1,7 @@
 # Hoarder: Media Tracker
 
+[![CI](https://github.com/DestruDev/Hoarder/actions/workflows/ci.yml/badge.svg)](https://github.com/DestruDev/Hoarder/actions/workflows/ci.yml)
+
 Personal media collection tracker. Books, movies, TV, anime, manga, manhwa, games, and more in one list.
 
 ## Stack
