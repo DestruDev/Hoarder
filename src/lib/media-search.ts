@@ -127,7 +127,7 @@ export function parseGenres(genres: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-export function collectGenres(items: Array<{ genres?: string | null }>): string[] {
+export function collectGenres(items: { genres?: string | null }[]): string[] {
   const unique = new Map<string, string>();
 
   for (const item of items) {

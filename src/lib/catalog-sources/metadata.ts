@@ -133,7 +133,7 @@ export function releaseStatusFromDate(
   return time > Date.now() ? 'upcoming' : 'released';
 }
 
-export function joinGenres(genres: Array<string | null | undefined> | null | undefined): string | null {
+export function joinGenres(genres: (string | null | undefined)[] | null | undefined): string | null {
   const unique: string[] = [];
 
   for (const genre of genres ?? []) {
@@ -146,7 +146,7 @@ export function joinGenres(genres: Array<string | null | undefined> | null | und
   return unique.length > 0 ? unique.slice(0, 5).join(', ') : null;
 }
 
-export function joinNames(names: Array<string | null | undefined> | null | undefined, limit = 2): string | null {
+export function joinNames(names: (string | null | undefined)[] | null | undefined, limit = 2): string | null {
   return joinGenres(names)?.split(', ').slice(0, limit).join(', ') ?? null;
 }
 

@@ -31,12 +31,12 @@ import {
   releaseDateOf,
 } from '@/lib/media-search';
 import { catalogKey, sortEntries } from '@/lib/media-sort';
+import { libraryCountLabel, STATUS_LABELS } from '@/lib/status-labels';
+import { useDataVersion } from '@/lib/sync';
 
 function indexCatalog(rows: CatalogItem[]): Map<string, CatalogItem> {
   return new Map(rows.map((row) => [catalogKey(row), row]));
 }
-import { libraryCountLabel, STATUS_LABELS } from '@/lib/status-labels';
-import { useDataVersion } from '@/lib/sync';
 
 export default function LibraryScreen() {
   const colors = useColors();
@@ -234,7 +234,7 @@ export default function LibraryScreen() {
 
       {items.length === 0 ? (
         <Text style={{ textAlign: 'center' }}>
-          Nothing's in your library currently! Try adding entries from the explore tab!
+          Nothing&apos;s in your library currently! Try adding entries from the explore tab!
         </Text>
       ) : visibleItems.length === 0 ? (
         <Text>No matching titles.</Text>

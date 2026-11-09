@@ -84,10 +84,10 @@ type AnilistRelationsResponse = {
   data?: {
     Media?: {
       relations?: {
-        edges?: Array<{
+        edges?: ({
           relationType?: string | null;
           node?: AnilistRelationNode | null;
-        } | null> | null;
+        } | null)[] | null;
       } | null;
     } | null;
   };
@@ -142,7 +142,7 @@ const SCREEN_TYPES = new Set<MediaType>(['movie', 'tv', 'anime']);
 type WikidataEntity = {
   id?: string;
   labels?: Record<string, { value?: string } | undefined>;
-  claims?: Record<string, Array<{ mainsnak?: { datavalue?: { value?: unknown } } }>>;
+  claims?: Record<string, { mainsnak?: { datavalue?: { value?: unknown } } }[]>;
 };
 
 type WikidataEntities = {
@@ -150,11 +150,11 @@ type WikidataEntities = {
 };
 
 type WikidataSearch = {
-  query?: { search?: Array<{ title?: string }> };
+  query?: { search?: { title?: string }[] };
 };
 
 type WikidataEntitySearch = {
-  search?: Array<{ id?: string }>;
+  search?: { id?: string }[];
 };
 
 type WikidataKind = {
@@ -204,7 +204,7 @@ function classify(entity: WikidataEntity): WikidataKind | null {
     return null;
   }
 
-  for (const [mediaType, classes] of Object.entries(WIKIDATA_KINDS) as Array<[MediaType, string[]]>) {
+  for (const [mediaType, classes] of Object.entries(WIKIDATA_KINDS) as [MediaType, string[]][]) {
     const match = kinds.find((kind) => classes.includes(kind));
     if (match) {
       const mangaOrigin =
@@ -326,7 +326,7 @@ async function searchAnilist(title: string, mediaType: 'anime' | 'comic'): Promi
 // Steam's store search, for games and DLC whose Wikidata entry has no Steam app id.
 async function searchSteamAppId(title: string): Promise<number | null> {
   const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(title)}&cc=us&l=english`;
-  const payload = (await fetchJson(url)) as { items?: Array<{ id?: number; name?: string }> };
+  const payload = (await fetchJson(url)) as { items?: { id?: number; name?: string }[] };
   // Steam styles names differently ("ELDEN RING Shadow of the Erdtree"), so compare loosely.
   const loose = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const wanted = loose(title);

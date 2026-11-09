@@ -101,13 +101,13 @@ export type AnilistMedia = {
     large?: string | null;
   } | null;
   studios?: {
-    nodes?: Array<{ name?: string | null } | null> | null;
+    nodes?: ({ name?: string | null } | null)[] | null;
   } | null;
   staff?: {
-    edges?: Array<{
+    edges?: ({
       role?: string | null;
       node?: { name?: { full?: string | null } | null } | null;
-    } | null> | null;
+    } | null)[] | null;
   } | null;
 };
 
@@ -150,7 +150,7 @@ function mapCreator(media: AnilistMedia): string | null {
 type AnilistResponse = {
   data?: {
     Page?: {
-      media?: Array<AnilistMedia | null> | null;
+      media?: (AnilistMedia | null)[] | null;
     };
   };
 };
@@ -323,8 +323,8 @@ const SEARCH_MANGA_PAGE = `
 
 type AnilistSearchResponse = {
   data?: {
-    anime?: { media?: Array<AnilistMedia | null> | null } | null;
-    manga?: { media?: Array<AnilistMedia | null> | null } | null;
+    anime?: { media?: (AnilistMedia | null)[] | null } | null;
+    manga?: { media?: (AnilistMedia | null)[] | null } | null;
   };
 };
 

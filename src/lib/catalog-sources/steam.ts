@@ -26,7 +26,7 @@ type SteamAppDetails = {
   data?: {
     short_description?: string | null;
     developers?: string[] | null;
-    genres?: Array<{ description?: string | null }> | null;
+    genres?: { description?: string | null }[] | null;
     release_date?: { date?: string | null; coming_soon?: boolean | null } | null;
   } | null;
 };
@@ -85,7 +85,7 @@ export async function fetchSteamCatalog(): Promise<NewCatalogItem[]> {
     return (right.positive ?? 0) - (left.positive ?? 0);
   });
 
-  const games: Array<{ item: NewCatalogItem; appId: number }> = [];
+  const games: { item: NewCatalogItem; appId: number }[] = [];
 
   for (const entry of ranked) {
     const title = entry.name?.replace(/®|™/g, '').trim();
@@ -114,7 +114,7 @@ export async function fetchSteamCatalog(): Promise<NewCatalogItem[]> {
 }
 
 type SteamStoreSearch = {
-  items?: Array<{ id?: number | null; name?: string | null; type?: string | null } | null> | null;
+  items?: ({ id?: number | null; name?: string | null; type?: string | null } | null)[] | null;
 };
 
 export function cleanSteamTitle(name: string | null | undefined): string | null {

@@ -188,7 +188,8 @@ function useActiveTab(): string {
   if (override) {
     return override;
   }
-  const tabsIndex = segments.indexOf('(tabs)');
+  // Typed routes narrow segments per route; any route can render this header.
+  const tabsIndex = (segments as string[]).indexOf('(tabs)');
   if (tabsIndex >= 0) {
     return segments[tabsIndex + 1] ?? 'index';
   }

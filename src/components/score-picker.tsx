@@ -14,8 +14,8 @@ const SIDE_PADDING = ITEM_HEIGHT * Math.floor(VISIBLE_ITEMS / 2);
 
 export type WheelOption<T> = { value: T; label: string; key: string };
 
-function buildScores(ratingSystem: RatingSystem): Array<number | null> {
-  const scores: Array<number | null> = [null];
+function buildScores(ratingSystem: RatingSystem): (number | null)[] {
+  const scores: (number | null)[] = [null];
   if (ratingSystem === 'whole') {
     for (let score = 1; score <= 10; score += 1) {
       scores.push(score);
@@ -31,7 +31,7 @@ function buildScores(ratingSystem: RatingSystem): Array<number | null> {
 
 function scoreEquals(left: number | null, right: number | null, ratingSystem: RatingSystem): boolean {
   if (left == null || right == null) {
-    return left == right;
+    return left === right;
   }
 
   if (ratingSystem === 'whole') {

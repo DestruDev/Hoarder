@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 import {
   ScrollView,
   Text as RNText,
@@ -46,7 +48,7 @@ export function ScreenScrollView({
   contentContainerStyle,
   ref,
   ...props
-}: ScrollViewProps) {
+}: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const colors = useColors();
   return (
     <ScrollView

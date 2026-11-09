@@ -242,10 +242,10 @@ function toLibraryItem(catalogItem: CatalogItem, plan: SamplePlan): NewItemInput
   };
 }
 
-export async function sampleItemsFromCatalog(): Promise<Array<NewItemInput & { dateAdded: string }>> {
+export async function sampleItemsFromCatalog(): Promise<(NewItemInput & { dateAdded: string })[]> {
   const catalog = await getCatalogItems();
   const used = new Set<number>();
-  const seeded: Array<NewItemInput & { dateAdded: string }> = [];
+  const seeded: (NewItemInput & { dateAdded: string })[] = [];
 
   for (const plan of SAMPLE_PLANS) {
     const catalogItem = pickCatalogItem(catalog, used, plan.mediaType, plan.origin);

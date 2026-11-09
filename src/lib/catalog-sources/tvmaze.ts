@@ -185,7 +185,7 @@ export async function searchTvmaze(
   signal?: AbortSignal,
 ): Promise<NewCatalogItem[]> {
   const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`;
-  const payload = (await fetchJson(url, { signal })) as Array<{ show?: TvmazeShow | null } | null>;
+  const payload = (await fetchJson(url, { signal })) as ({ show?: TvmazeShow | null } | null)[];
   const items: NewCatalogItem[] = [];
 
   for (const result of payload ?? []) {
