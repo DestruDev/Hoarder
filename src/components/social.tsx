@@ -68,21 +68,21 @@ function planVerb(mediaType: string): string {
   }
 }
 
+// Adding a title straight to Completed, Dropped or Plan to Start reads the same
+// as moving it there later, so the feed doesn't mix "added to Completed" with
+// "completed".
 function activityVerb(activity: FeedActivity): string {
-  if (activity.status === 'planning') {
-    return planVerb(activity.mediaType);
-  }
-  if (activity.kind === 'added') {
-    return `added to ${STATUS_LABELS[activity.status] ?? 'their library'}`;
-  }
-
   switch (activity.status) {
     case 'completed':
       return 'completed';
     case 'dropped':
       return 'dropped';
+    case 'planning':
+      return planVerb(activity.mediaType);
     default:
-      return `moved to ${STATUS_LABELS[activity.status] ?? activity.status}`;
+      return activity.kind === 'added'
+        ? `added to ${STATUS_LABELS[activity.status] ?? 'their library'}`
+        : `moved to ${STATUS_LABELS[activity.status] ?? activity.status}`;
   }
 }
 
