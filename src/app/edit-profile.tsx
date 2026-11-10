@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Keyboard, Modal, Pressable, View } from 'react-native';
 
@@ -24,6 +25,7 @@ import {
 // Supabase, so it needs a connection to load and save.
 export default function EditProfileScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const sheetRef = useRef<EditSheetHandle>(null);
@@ -238,13 +240,30 @@ export default function EditProfileScreen() {
                 backgroundColor: colors.surface,
               }}>
               <Text style={{ color: colors.textMuted, width: 16, textAlign: 'center' }}>{index + 1}</Text>
-              <MediaCover uri={item.coverImageUrl} width={36} height={50} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1}>{item.title}</Text>
-                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
-                  {mediaTypeLabel(item.mediaType, item.mangaOrigin)}
-                </Text>
-              </View>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/item/[id]',
+                    params: { id: String(item.id), title: item.title, fromSheet: '1' },
+                  })
+                }
+                accessibilityRole="link"
+                accessibilityLabel={`Open ${item.title}`}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  opacity: pressed ? 0.6 : 1,
+                })}>
+                <MediaCover uri={item.coverImageUrl} width={36} height={50} />
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1}>{item.title}</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                    {mediaTypeLabel(item.mediaType, item.mangaOrigin)}
+                  </Text>
+                </View>
+              </Pressable>
               <Pressable
                 onPress={() => setFavoriteIds((ids) => ids.filter((id) => id !== item.syncId))}
                 hitSlop={8}

@@ -1,8 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Pressable } from 'react-native';
 
 import { MediaDetail } from '@/components/media-detail';
 import { Screen, Text } from '@/components/themed';
+import { useColors } from '@/components/theme-colors';
 import {
   findCatalogItemByTitleAndType,
   getItemById,
@@ -14,8 +17,33 @@ import { useSyncVersion } from '@/lib/sync';
 export default function ItemDetailScreen() {
   const router = useRouter();
   // The opener passes the title along so the header is right before the row loads.
-  const { id, title: titleParam } = useLocalSearchParams<{ id: string; title?: string }>();
+  const {
+    id,
+    title: titleParam,
+    fromSheet,
+  } = useLocalSearchParams<{ id: string; title?: string; fromSheet?: string }>();
   const itemId = Number(id);
+  const colors = useColors();
+  // Opened from a sheet (Edit Profile's favorites): on iOS the page shows over
+  // the sheet without the usual back button, so add one.
+  const backButton =
+    fromSheet === '1' ? (
+      <Stack.Screen
+        options={{
+          headerBackVisible: false,
+          headerLeft: () => (
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              style={{ paddingRight: 8 }}>
+              <Ionicons name="chevron-back" size={26} color={colors.text} />
+            </Pressable>
+          ),
+        }}
+      />
+    ) : null;
 
   const [item, setItem] = useState<Item | undefined>();
   const [loaded, setLoaded] = useState(false);
@@ -90,6 +118,7 @@ export default function ItemDetailScreen() {
     return (
       <Screen style={{ padding: 16 }}>
         <Stack.Screen options={{ title: titleParam ?? 'Item' }} />
+        {backButton}
         <Text>{error}</Text>
       </Screen>
     );
@@ -99,6 +128,7 @@ export default function ItemDetailScreen() {
     return (
       <Screen style={{ padding: 16 }}>
         <Stack.Screen options={{ title: titleParam ?? 'Item' }} />
+        {backButton}
         <Text>Loading...</Text>
       </Screen>
     );
@@ -108,35 +138,39 @@ export default function ItemDetailScreen() {
     return (
       <Screen style={{ padding: 16 }}>
         <Stack.Screen options={{ title: titleParam ?? 'Item' }} />
+        {backButton}
         <Text>Item not found.</Text>
       </Screen>
     );
   }
 
   return (
-    <MediaDetail
-      media={{
-        title: item.title,
-        mediaType: item.mediaType,
-        coverImageUrl,
-        releaseStatus,
-        mangaOrigin,
-        totalEpisodes,
-        totalPages,
-        totalChapters,
-        ...catalogInfo,
-      }}
-      libraryItem={item}
-      onLibraryItemChange={(next) => {
-        setItem(next);
-        if (next) {
-          setCoverImageUrl(next.coverImageUrl ?? coverImageUrl);
-          setMangaOrigin(next.mangaOrigin ?? mangaOrigin);
-          setTotalPages(next.totalPages);
-          setTotalChapters(next.totalChapters);
-        }
-      }}
-      onRemoved={() => router.back()}
-    />
+    <>
+      {backButton}
+      <MediaDetail
+        media={{
+          title: item.title,
+          mediaType: item.mediaType,
+          coverImageUrl,
+          releaseStatus,
+          mangaOrigin,
+          totalEpisodes,
+          totalPages,
+          totalChapters,
+          ...catalogInfo,
+        }}
+        libraryItem={item}
+        onLibraryItemChange={(next) => {
+          setItem(next);
+          if (next) {
+            setCoverImageUrl(next.coverImageUrl ?? coverImageUrl);
+            setMangaOrigin(next.mangaOrigin ?? mangaOrigin);
+            setTotalPages(next.totalPages);
+            setTotalChapters(next.totalChapters);
+          }
+        }}
+        onRemoved={() => router.back()}
+      />
+    </>
   );
 }
