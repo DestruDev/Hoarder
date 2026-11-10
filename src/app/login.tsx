@@ -1,31 +1,65 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/components/auth-provider';
+import { PasswordInput } from '@/components/password-input';
 import { Screen, Text, TextInput } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-type Mode = 'sign_in' | 'sign_up';
+// reset_request: enter email, get a code. reset_verify: code + new password.
+type Mode = 'sign_in' | 'sign_up' | 'reset_request' | 'reset_verify';
+
+const SUBTITLES: Record<Mode, string> = {
+  sign_in: 'Sign in to continue.',
+  sign_up: 'Create an account.',
+  reset_request: "Enter your account's email and we'll send you a code to reset your password.",
+  reset_verify: 'Enter the code from the email and choose a new password.',
+};
+
+const SUBMIT_LABELS: Record<Mode, string> = {
+  sign_in: 'Sign in',
+  sign_up: 'Create account',
+  reset_request: 'Send code',
+  reset_verify: 'Change password',
+};
 
 export default function LoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, sendPasswordResetCode, verifyPasswordResetCode, setNewPassword, cancelPasswordReset } =
+    useAuth();
   const [mode, setMode] = useState<Mode>('sign_in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [code, setCode] = useState('');
+  // The reset code was accepted; only the new password is left to save.
+  const [codeVerified, setCodeVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const canSubmit = email.trim().length > 0 && password.length >= 6 && !busy;
+  const hasEmail = email.trim().length > 0;
+  const canSubmit =
+    !busy &&
+    (mode === 'reset_request'
+      ? hasEmail
+      : mode === 'reset_verify'
+        ? (codeVerified || code.trim().length >= 6) && password.length >= 6 && confirmPassword.length > 0
+        : hasEmail && password.length >= 6 && (mode !== 'sign_up' || confirmPassword.length > 0));
+  // Choosing a password (sign-up or reset) asks for it twice.
+  const choosingPassword = mode === 'sign_up' || mode === 'reset_verify';
+  const passwordsDiffer = choosingPassword && confirmPassword.length > 0 && confirmPassword !== password;
+  const resetting = mode === 'reset_request' || mode === 'reset_verify';
 
   async function handleSubmit() {
     if (!canSubmit) {
+      return;
+    }
+    if (choosingPassword && confirmPassword !== password) {
+      setError("Passwords don't match.");
       return;
     }
 
@@ -33,7 +67,33 @@ export default function LoginScreen() {
     setError(null);
     setNotice(null);
 
-    if (mode === 'sign_in') {
+    if (mode === 'reset_request') {
+      const sendError = await sendPasswordResetCode(email);
+      if (sendError) {
+        setError(sendError);
+      } else {
+        // Supabase doesn't say whether the email has an account, so neither do we.
+        setNotice(`If ${email.trim()} has an account, a code is on its way. It can take a minute.`);
+        setPassword('');
+        setConfirmPassword('');
+        setCode('');
+        setCodeVerified(false);
+        setMode('reset_verify');
+      }
+    } else if (mode === 'reset_verify') {
+      let resetError: string | null = null;
+      if (!codeVerified) {
+        resetError = await verifyPasswordResetCode(email, code);
+        if (!resetError) {
+          setCodeVerified(true);
+        }
+      }
+      // Success signs you in and leaves this screen.
+      if (!resetError) {
+        resetError = await setNewPassword(password);
+      }
+      setError(resetError);
+    } else if (mode === 'sign_in') {
       setError(await signIn(email, password));
     } else {
       const result = await signUp(email, password);
@@ -47,8 +107,15 @@ export default function LoginScreen() {
     setBusy(false);
   }
 
-  function switchMode() {
-    setMode(mode === 'sign_in' ? 'sign_up' : 'sign_in');
+  function goTo(next: Mode) {
+    if (resetting && next === 'sign_in') {
+      void cancelPasswordReset();
+    }
+    setMode(next);
+    setPassword('');
+    setConfirmPassword('');
+    setCode('');
+    setCodeVerified(false);
     setError(null);
     setNotice(null);
   }
@@ -68,7 +135,7 @@ export default function LoginScreen() {
         <View style={{ gap: 6, marginBottom: 12 }}>
           <Text style={{ fontSize: 34, fontWeight: '700' }}>Hoarder</Text>
           <Text style={{ color: colors.textMuted }}>
-            {mode === 'sign_in' ? 'Sign in to continue.' : 'Create an account.'}
+            {SUBTITLES[mode]}
           </Text>
         </View>
 
@@ -79,6 +146,7 @@ export default function LoginScreen() {
           </Text>
         ) : null}
 
+        {mode !== 'reset_verify' ? (
         <TextInput
           value={email}
           onChangeText={setEmail}
@@ -88,43 +156,67 @@ export default function LoginScreen() {
           autoComplete="email"
           keyboardType="email-address"
           textContentType="emailAddress"
-          returnKeyType="next"
+          returnKeyType={mode === 'reset_request' ? 'send' : 'next'}
+          onSubmitEditing={mode === 'reset_request' ? handleSubmit : undefined}
         />
-        <View style={{ justifyContent: 'center' }}>
+        ) : null}
+        {mode === 'reset_verify' && !codeVerified ? (
           <TextInput
+            value={code}
+            onChangeText={(text) => setCode(text.replace(/\D/g, ''))}
+            placeholder="Code from the email"
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            maxLength={10}
+          />
+        ) : null}
+        {mode !== 'reset_request' ? (
+          <PasswordInput
             value={password}
             onChangeText={setPassword}
-            placeholder="Password (6+ characters)"
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoCorrect={false}
+            placeholder={mode === 'reset_verify' ? 'New password (6+ characters)' : 'Password (6+ characters)'}
             autoComplete={mode === 'sign_in' ? 'current-password' : 'new-password'}
             textContentType={mode === 'sign_in' ? 'password' : 'newPassword'}
+            returnKeyType={choosingPassword ? 'next' : 'go'}
+            onSubmitEditing={choosingPassword ? undefined : handleSubmit}
+          />
+        ) : null}
+        {choosingPassword ? (
+          <PasswordInput
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            placeholder="Confirm password"
+            autoComplete="new-password"
+            textContentType="newPassword"
             returnKeyType="go"
             onSubmitEditing={handleSubmit}
-            style={{ paddingRight: 44 }}
+            style={passwordsDiffer ? { borderColor: colors.danger } : undefined}
           />
-          <Pressable
-            onPress={() => setShowPassword((shown) => !shown)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+        ) : null}
+        {passwordsDiffer ? (
+          <Text style={{ color: colors.danger, marginTop: -6, fontSize: 13 }}>Passwords don&apos;t match.</Text>
+        ) : choosingPassword ? (
+          // Supabase's minimum_password_length (supabase/config.toml and the dashboard).
+          <Text
             style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
+              color: password.length > 0 && password.length < 6 ? colors.danger : colors.textMuted,
+              marginTop: -6,
+              fontSize: 13,
             }}>
-            <Ionicons
-              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-              size={20}
-              color={colors.textMuted}
-            />
+            Passwords need at least 6 characters.
+          </Text>
+        ) : null}
+
+        {mode === 'sign_in' ? (
+          <Pressable
+            onPress={() => goTo('reset_request')}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={{ alignSelf: 'flex-end', marginTop: -4 }}>
+            <Text style={{ color: colors.textMuted }}>Forgot password?</Text>
           </Pressable>
-        </View>
+        ) : null}
 
         {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         {notice ? <Text style={{ color: colors.textMuted }}>{notice}</Text> : null}
@@ -144,14 +236,30 @@ export default function LoginScreen() {
             <ActivityIndicator color={colors.background} />
           ) : (
             <Text style={{ color: colors.background, fontSize: 16, fontWeight: '600' }}>
-              {mode === 'sign_in' ? 'Sign in' : 'Create account'}
+              {SUBMIT_LABELS[mode]}
             </Text>
           )}
         </Pressable>
 
-        <Pressable onPress={switchMode} accessibilityRole="button" style={{ alignItems: 'center', padding: 8 }}>
+        {mode === 'reset_verify' && !codeVerified ? (
+          <Pressable
+            onPress={() => goTo('reset_request')}
+            accessibilityRole="button"
+            style={{ alignItems: 'center', padding: 4 }}>
+            <Text style={{ color: colors.textMuted }}>Didn&apos;t get it? Send a new code</Text>
+          </Pressable>
+        ) : null}
+
+        <Pressable
+          onPress={() => goTo(mode === 'sign_in' ? 'sign_up' : 'sign_in')}
+          accessibilityRole="button"
+          style={{ alignItems: 'center', padding: 8 }}>
           <Text style={{ color: colors.textMuted }}>
-            {mode === 'sign_in' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+            {mode === 'sign_in'
+              ? "Don't have an account? Sign up"
+              : resetting
+                ? 'Back to sign in'
+                : 'Already have an account? Sign in'}
           </Text>
         </Pressable>
       </KeyboardAvoidingView>

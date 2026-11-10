@@ -109,6 +109,28 @@ export default function AccountScreen() {
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
 
       <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
+        Password
+      </Text>
+      <Pressable
+        onPress={() => router.push('/change-password')}
+        accessibilityRole="button"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: 10,
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+        }}>
+        <Ionicons name="key-outline" size={20} color={colors.text} />
+        <Text style={{ flex: 1 }}>Change password</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
+      </Pressable>
+
+      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
         Privacy
       </Text>
       <View
