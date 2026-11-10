@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,10 +17,18 @@ import { clampOffset, clampZoom, coverScale, cropRect, type Size } from '@/lib/a
 export default function CropAvatarScreen() {
   const colors = useColors();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const safeArea = useSafeAreaInsets();
+  // iOS shows this as a native full-screen modal outside the app's padded root
+  // (app/_layout.tsx), so it pads for the notch itself; Android draws it inside.
+  const insets = Platform.OS === 'ios' ? safeArea : { ...safeArea, left: 0, right: 0 };
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { uri } = useLocalSearchParams<{ uri: string }>();
-  const viewport = Math.min(windowWidth - 32, 380);
+  // The circle fits the screen either way up: in landscape, height is the limit
+  // (minus the top bar, the hint below and some breathing room).
+  const viewport = Math.max(
+    160,
+    Math.min(windowWidth - insets.left - insets.right - 32, windowHeight - insets.top - insets.bottom - 140, 380),
+  );
 
   const [size, setSize] = useState<Size | null>(null);
   const [busy, setBusy] = useState(false);
@@ -117,7 +125,8 @@ export default function CropAvatarScreen() {
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: insets.top + 8,
-          paddingHorizontal: 16,
+          paddingLeft: 16 + insets.left,
+          paddingRight: 16 + insets.right,
           paddingBottom: 8,
           zIndex: 1,
           backgroundColor: colors.background,

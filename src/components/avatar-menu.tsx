@@ -81,7 +81,7 @@ export function AvatarMenu({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} onDismiss={runPending}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose} onDismiss={runPending}>
       <Pressable
         onPress={onClose}
         accessibilityLabel="Close"
@@ -95,6 +95,8 @@ export function AvatarMenu({
             borderTopRightRadius: 20,
             paddingTop: 8,
             paddingBottom: insets.bottom + 8,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
           }}>
           <Text style={{ textAlign: 'center', fontWeight: '600', paddingVertical: 10 }}>Profile Picture</Text>
           <View style={{ height: 1, backgroundColor: colors.border }} />

@@ -123,7 +123,7 @@ function DatePickerModal({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityRole="button"
@@ -139,7 +139,8 @@ function DatePickerModal({
             borderColor: colors.border,
             borderWidth: 1,
             borderBottomWidth: 0,
-            paddingHorizontal: 16,
+            paddingLeft: 16 + insets.left,
+            paddingRight: 16 + insets.right,
             paddingTop: 16,
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,

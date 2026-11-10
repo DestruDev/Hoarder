@@ -381,7 +381,7 @@ function FeedFilterDropdown({
   const { feedFilter, setFeedFilter } = useMediaSearch();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1 }}>
         <Pressable
           onPress={onClose}
@@ -397,7 +397,7 @@ function FeedFilterDropdown({
           style={{
             position: 'absolute',
             top: insets.top + 44,
-            right: 12,
+            right: 12 + insets.right,
             minWidth: 188,
             backgroundColor: colors.searchBarBackground,
             borderColor: colors.border,
@@ -760,7 +760,7 @@ function MediaFilterSheet({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={() => dismiss()}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="none" onRequestClose={() => dismiss()}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityRole="button"
@@ -829,6 +829,8 @@ function MediaFilterSheet({
               automaticallyAdjustKeyboardInsets
               contentContainerStyle={{
                 padding: 16,
+                paddingLeft: 16 + insets.left,
+                paddingRight: 16 + insets.right,
                 gap: 10,
                 paddingBottom: Math.max(insets.bottom, 16) + 16,
               }}>
@@ -1108,7 +1110,7 @@ function SaveFilterDialog({
   const submit = () => onSave(name.trim() || defaultName);
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
@@ -1362,7 +1364,7 @@ function WheelPickerModal<T>({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityRole="button"
@@ -1385,7 +1387,8 @@ function WheelPickerModal<T>({
             borderColor: colors.border,
             borderWidth: 1,
             borderBottomWidth: 0,
-            paddingHorizontal: 16,
+            paddingLeft: 16 + insets.left,
+            paddingRight: 16 + insets.right,
             paddingTop: 16,
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,

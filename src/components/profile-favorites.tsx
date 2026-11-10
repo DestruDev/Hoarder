@@ -43,7 +43,8 @@ export function ProfileFavorites({
   }
 
   const gap = 12;
-  const posterWidth = Math.floor((windowWidth - horizontalPadding - gap * 2) / 3);
+  // Capped so the three posters stay poster-sized in landscape.
+  const posterWidth = Math.min(140, Math.floor((windowWidth - horizontalPadding - gap * 2) / 3));
   const posterHeight = Math.round(posterWidth * 1.4);
 
   return (

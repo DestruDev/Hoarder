@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppSettings } from '@/components/app-settings';
 import { Text } from '@/components/themed';
@@ -14,9 +15,16 @@ const SCREEN_PADDING = 32;
 const POSTER_ASPECT = 168 / 120;
 const TITLE_LINE_HEIGHT = 18;
 
-export function usePosterSize(columns = POSTER_COLUMNS) {
+// Narrowest a grid poster gets before another column is added: 3 columns on a
+// phone held upright, 5–6 sideways, so landscape posters don't balloon.
+const MIN_POSTER_WIDTH = 110;
+
+export function usePosterSize(minColumns = POSTER_COLUMNS) {
   const { width } = useWindowDimensions();
-  const posterWidth = (width - SCREEN_PADDING - POSTER_GAP * (columns - 1)) / columns;
+  const insets = useSafeAreaInsets();
+  const available = width - insets.left - insets.right - SCREEN_PADDING;
+  const columns = Math.max(minColumns, Math.floor((available + POSTER_GAP) / (MIN_POSTER_WIDTH + POSTER_GAP)));
+  const posterWidth = Math.floor((available - POSTER_GAP * (columns - 1)) / columns);
 
   return {
     posterWidth,

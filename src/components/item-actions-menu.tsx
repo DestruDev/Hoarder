@@ -97,6 +97,7 @@ export function ItemActionsMenu({
       </Pressable>
 
       <Modal
+        supportedOrientations={['portrait', 'landscape']}
         visible={menuOpen}
         transparent
         animationType="none"
@@ -120,7 +121,7 @@ export function ItemActionsMenu({
             style={{
               position: 'absolute',
               top: insets.top + 44,
-              right: 12,
+              right: 12 + insets.right,
               minWidth: 168,
               backgroundColor: colors.searchBarBackground,
               borderColor: colors.border,

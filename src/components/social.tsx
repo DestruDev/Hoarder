@@ -339,7 +339,7 @@ function LikesPreview({
   }
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable
         onPress={onClose}
         accessibilityLabel="Close likes"

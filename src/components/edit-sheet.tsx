@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useNavigation, useRouter } from 'expo-router';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, type ReactNode } from 'react';
-import { Animated, Easing, Keyboard, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Keyboard, PanResponder, Platform, Pressable, useWindowDimensions, View } from 'react-native';
+
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
@@ -34,6 +36,7 @@ export const EditSheet = forwardRef<EditSheetHandle, EditSheetProps>(function Ed
   const router = useRouter();
   const navigation = useNavigation();
   const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const closing = useRef(false);
   const translateY = useRef(new Animated.Value(windowHeight)).current;
   const currentY = useRef(windowHeight);
@@ -205,6 +208,11 @@ export const EditSheet = forwardRef<EditSheetHandle, EditSheetProps>(function Ed
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             overflow: 'hidden',
+            // Landscape: keep content clear of the notch. iOS shows this sheet as a
+            // native modal outside the app's padded root (app/_layout.tsx);
+            // Android draws it inside, already padded.
+            paddingLeft: Platform.OS === 'ios' ? insets.left : 0,
+            paddingRight: Platform.OS === 'ios' ? insets.right : 0,
           }}>
           <View {...panResponder.panHandlers}>
             <EditHeader title={title} onSave={onSave} disabled={saveDisabled} />

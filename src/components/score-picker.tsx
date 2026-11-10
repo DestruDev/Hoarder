@@ -201,6 +201,7 @@ export function ScorePickerModal({
 
   return (
     <Modal
+      supportedOrientations={['portrait', 'landscape']}
       visible={visible}
       transparent
       animationType="none"
@@ -229,7 +230,8 @@ export function ScorePickerModal({
             borderColor: colors.border,
             borderWidth: 1,
             borderBottomWidth: 0,
-            paddingHorizontal: 16,
+            paddingLeft: 16 + insets.left,
+            paddingRight: 16 + insets.right,
             paddingTop: 16,
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,

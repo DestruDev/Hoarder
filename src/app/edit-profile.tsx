@@ -324,7 +324,7 @@ function FavoritePicker({
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12 }}>
           <Text style={{ flex: 1, fontSize: 17, fontWeight: '600' }}>Add favorite</Text>

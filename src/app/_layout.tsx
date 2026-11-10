@@ -5,7 +5,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppSettingsProvider, useAppSettings } from '@/components/app-settings';
 import { AuthProvider, useAuth } from '@/components/auth-provider';
@@ -140,10 +141,16 @@ function RootNavigator() {
 function AppStack({ signedIn }: { signedIn: boolean }) {
   const colors = useColors();
   const { colorScheme } = useAppSettings();
+  // In landscape the notch / camera cutout sits on the left or right edge; pad
+  // the whole app clear of it. Native modals (edit sheets, the avatar cropper)
+  // and pop-up sheets render outside this view and pad themselves.
+  const insets = useSafeAreaInsets();
 
   return (
     <ThemeProvider value={navigationThemeFor(colorScheme)}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+      <View
+        style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: colors.background }}>
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
@@ -195,6 +202,7 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
         </Stack.Protected>
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>
+      </View>
     </ThemeProvider>
   );
 }

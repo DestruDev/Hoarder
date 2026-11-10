@@ -302,7 +302,7 @@ export function LibraryStatusControl({
         <QuickButton label={scoreLabel} onPress={() => openModal('score')} />
       </View>
 
-      <Modal visible={open != null} transparent animationType="fade" onRequestClose={closeModal}>
+      <Modal supportedOrientations={['portrait', 'landscape']} visible={open != null} transparent animationType="fade" onRequestClose={closeModal}>
         <KeyboardAvoidingView
           style={{ flex: 1, justifyContent: 'flex-end' }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -326,7 +326,8 @@ export function LibraryStatusControl({
               borderColor: colors.border,
               borderWidth: 1,
               borderBottomWidth: 0,
-              paddingHorizontal: 16,
+              paddingLeft: 16 + insets.left,
+              paddingRight: 16 + insets.right,
               paddingTop: 16,
               paddingBottom: Math.max(insets.bottom, 16),
               gap: 10,

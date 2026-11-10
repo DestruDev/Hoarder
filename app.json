@@ -3,7 +3,7 @@
     "name": "Hoarder: Media Tracker",
     "slug": "hoarder",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "hoarder",
     "userInterfaceStyle": "dark",
