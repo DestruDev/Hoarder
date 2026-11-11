@@ -52,6 +52,16 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "58d96731-b95e-473c-b373-69bd865278af"
+      }
+    },
+    "owner": "destrudev",
+    "runtimeVersion": "exposdk:54.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/58d96731-b95e-473c-b373-69bd865278af"
     }
   }
 }
