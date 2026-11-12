@@ -6,6 +6,7 @@ import { useAuth } from '@/components/auth-provider';
 import { PasswordInput } from '@/components/password-input';
 import { Screen, Text, TextInput } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
+import { MIN_PASSWORD_LENGTH } from '@/constants/auth';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 // reset_request: enter email, get a code. reset_verify: code + new password.
@@ -47,8 +48,8 @@ export default function LoginScreen() {
     (mode === 'reset_request'
       ? hasEmail
       : mode === 'reset_verify'
-        ? (codeVerified || code.trim().length >= 6) && password.length >= 6 && confirmPassword.length > 0
-        : hasEmail && password.length >= 6 && (mode !== 'sign_up' || confirmPassword.length > 0));
+        ? (codeVerified || code.trim().length >= 6) && password.length >= MIN_PASSWORD_LENGTH && confirmPassword.length > 0
+        : hasEmail && password.length >= MIN_PASSWORD_LENGTH && (mode !== 'sign_up' || confirmPassword.length > 0));
   // Choosing a password (sign-up or reset) asks for it twice.
   const choosingPassword = mode === 'sign_up' || mode === 'reset_verify';
   const passwordsDiffer = choosingPassword && confirmPassword.length > 0 && confirmPassword !== password;
@@ -175,7 +176,7 @@ export default function LoginScreen() {
           <PasswordInput
             value={password}
             onChangeText={setPassword}
-            placeholder={mode === 'reset_verify' ? 'New password (6+ characters)' : 'Password (6+ characters)'}
+            placeholder={`${mode === 'reset_verify' ? 'New password' : 'Password'} (${MIN_PASSWORD_LENGTH}+ characters)`}
             autoComplete={mode === 'sign_in' ? 'current-password' : 'new-password'}
             textContentType={mode === 'sign_in' ? 'password' : 'newPassword'}
             returnKeyType={choosingPassword ? 'next' : 'go'}
@@ -200,11 +201,11 @@ export default function LoginScreen() {
           // Supabase's minimum_password_length (supabase/config.toml and the dashboard).
           <Text
             style={{
-              color: password.length > 0 && password.length < 6 ? colors.danger : colors.textMuted,
+              color: password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? colors.danger : colors.textMuted,
               marginTop: -6,
               fontSize: 13,
             }}>
-            Passwords need at least 6 characters.
+            Passwords need at least {MIN_PASSWORD_LENGTH} characters.
           </Text>
         ) : null}
 

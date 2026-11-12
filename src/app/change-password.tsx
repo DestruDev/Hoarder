@@ -6,9 +6,7 @@ import { useAuth } from '@/components/auth-provider';
 import { PasswordInput } from '@/components/password-input';
 import { ScreenScrollView, Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
-
-// Supabase's minimum_password_length (supabase/config.toml and the dashboard).
-const MIN_PASSWORD_LENGTH = 6;
+import { MIN_PASSWORD_LENGTH } from '@/constants/auth';
 
 // Settings → Account → Change password.
 export default function ChangePasswordScreen() {
