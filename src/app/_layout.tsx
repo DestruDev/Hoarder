@@ -113,7 +113,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={navigationThemeFor('dark')}>
+    <ThemeProvider value={navigationThemeFor('classic', 'dark')}>
       <AuthProvider>
         <RootNavigator />
       </AuthProvider>
@@ -140,14 +140,14 @@ function RootNavigator() {
 
 function AppStack({ signedIn }: { signedIn: boolean }) {
   const colors = useColors();
-  const { colorScheme } = useAppSettings();
+  const { colorScheme, theme } = useAppSettings();
   // In landscape the notch / camera cutout sits on the left or right edge; pad
   // the whole app clear of it. Native modals (edit sheets, the avatar cropper)
   // and pop-up sheets render outside this view and pad themselves.
   const insets = useSafeAreaInsets();
 
   return (
-    <ThemeProvider value={navigationThemeFor(colorScheme)}>
+    <ThemeProvider value={navigationThemeFor(theme, colorScheme)}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <View
         style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: colors.background }}>

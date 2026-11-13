@@ -232,6 +232,13 @@
       "when": 1794463200000,
       "tag": "0032_profile_favorites",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1794549600000,
+      "tag": "0033_app_theme",
+      "breakpoints": true
     }
   ]
 }

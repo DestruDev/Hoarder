@@ -123,11 +123,17 @@ export const COLOR_SCHEMES = ['dark', 'light'] as const;
 
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
+// Color palettes in Preferences → Appearance; each has a dark and a light version.
+export const THEMES = ['classic', 'midnight', 'forest', 'sakura', 'ember', 'grape'] as const;
+
+export type ThemeName = (typeof THEMES)[number];
+
 export type AppSettings = {
   ratingSystem: RatingSystem;
   libraryView: CollectionView;
   exploreView: CollectionView;
   colorScheme: ColorScheme;
+  theme: ThemeName;
   libraryExpanded: ItemStatus[];
 };
 

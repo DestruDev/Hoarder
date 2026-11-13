@@ -1,13 +1,21 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
-import { palettes, type ThemeColors } from '@/constants/theme';
-import type { ColorScheme } from '@/lib/db/types';
+import { paletteFor, type ThemeColors } from '@/constants/theme';
+import type { ColorScheme, ThemeName } from '@/lib/db/types';
 
-// Screens outside AppSettingsProvider (startup loading) fall back to dark.
-const ColorsContext = createContext<ThemeColors>(palettes.dark);
+// Screens outside AppSettingsProvider (startup loading) fall back to Classic dark.
+const ColorsContext = createContext<ThemeColors>(paletteFor('classic', 'dark'));
 
-export function ColorsProvider({ scheme, children }: { scheme: ColorScheme; children: ReactNode }) {
-  return <ColorsContext.Provider value={palettes[scheme]}>{children}</ColorsContext.Provider>;
+export function ColorsProvider({
+  theme,
+  scheme,
+  children,
+}: {
+  theme: ThemeName;
+  scheme: ColorScheme;
+  children: ReactNode;
+}) {
+  return <ColorsContext.Provider value={paletteFor(theme, scheme)}>{children}</ColorsContext.Provider>;
 }
 
 export function useColors(): ThemeColors {

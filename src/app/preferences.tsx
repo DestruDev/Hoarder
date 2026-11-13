@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
@@ -5,13 +6,17 @@ import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useAppSettings } from '@/components/app-settings';
 import { ScreenScrollView, Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
+import { paletteFor, THEME_LABELS } from '@/constants/theme';
 import {
   COLLECTION_VIEWS,
   ITEM_STATUSES,
   RATING_SYSTEMS,
+  THEMES,
   type CollectionView,
+  type ColorScheme,
   type ItemStatus,
   type RatingSystem,
+  type ThemeName,
 } from '@/lib/db';
 import { STATUS_LABELS } from '@/lib/status-labels';
 
@@ -182,6 +187,80 @@ function ToggleRow({
   );
 }
 
+// Each option is a small preview of that theme in the current light/dark mode:
+// its background, a card, two lines of text and an accent button.
+function ThemePicker({
+  value,
+  scheme,
+  onChange,
+}: {
+  value: ThemeName;
+  scheme: ColorScheme;
+  onChange: (theme: ThemeName) => void;
+}) {
+  const colors = useColors();
+
+  return (
+    <View style={{ gap: 10 }}>
+      <Text style={{ color: colors.textMuted }}>Theme</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {THEMES.map((theme) => {
+          const palette = paletteFor(theme, scheme);
+          const selected = theme === value;
+
+          return (
+            <Pressable
+              key={theme}
+              onPress={() => onChange(theme)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${THEME_LABELS[theme]} theme`}
+              style={({ pressed }) => ({
+                flexBasis: '30%',
+                flexGrow: 1,
+                minWidth: 96,
+                gap: 6,
+                opacity: pressed ? 0.7 : 1,
+              })}>
+              <View
+                style={{
+                  height: 76,
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: selected ? colors.accent : colors.border,
+                  backgroundColor: palette.background,
+                  padding: 8,
+                  justifyContent: 'space-between',
+                  overflow: 'hidden',
+                }}>
+                <View
+                  style={{
+                    backgroundColor: palette.surface,
+                    borderColor: palette.border,
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    padding: 6,
+                    gap: 4,
+                  }}>
+                  <View style={{ height: 4, width: '70%', borderRadius: 2, backgroundColor: palette.text }} />
+                  <View style={{ height: 4, width: '45%', borderRadius: 2, backgroundColor: palette.textMuted }} />
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View style={{ height: 10, width: 28, borderRadius: 5, backgroundColor: palette.accent }} />
+                  {selected ? <Ionicons name="checkmark-circle" size={16} color={palette.accent} /> : null}
+                </View>
+              </View>
+              <Text style={{ textAlign: 'center', fontSize: 13, fontWeight: selected ? '600' : '400' }}>
+                {THEME_LABELS[theme]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export default function PreferencesScreen() {
   const colors = useColors();
   const [tab, setTab] = useState<PreferenceTab>('library');
@@ -194,6 +273,8 @@ export default function PreferencesScreen() {
     setExploreView,
     colorScheme,
     setColorScheme,
+    theme,
+    setTheme,
     libraryExpanded,
     setLibraryExpanded,
   } = useAppSettings();
@@ -235,11 +316,14 @@ export default function PreferencesScreen() {
       </ScrollView>
 
       {tab === 'appearance' ? (
-        <ToggleRow
-          label="Dark mode"
-          value={colorScheme === 'dark'}
-          onChange={(dark) => setColorScheme(dark ? 'dark' : 'light')}
-        />
+        <View style={{ gap: 16 }}>
+          <ToggleRow
+            label="Dark mode"
+            value={colorScheme === 'dark'}
+            onChange={(dark) => setColorScheme(dark ? 'dark' : 'light')}
+          />
+          <ThemePicker value={theme} scheme={colorScheme} onChange={setTheme} />
+        </View>
       ) : null}
 
       {tab === 'library' ? (

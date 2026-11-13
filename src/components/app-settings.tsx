@@ -10,6 +10,7 @@ import {
   type ColorScheme,
   type ItemStatus,
   type RatingSystem,
+  type ThemeName,
 } from '@/lib/db';
 import { formatScore, formatScoreOutOfTen } from '@/lib/status-labels';
 import { useSyncVersion } from '@/lib/sync';
@@ -19,6 +20,7 @@ type AppSettingsContextValue = AppSettings & {
   setLibraryView: (libraryView: CollectionView) => void;
   setExploreView: (exploreView: CollectionView) => void;
   setColorScheme: (colorScheme: ColorScheme) => void;
+  setTheme: (theme: ThemeName) => void;
   setLibraryExpanded: (libraryExpanded: ItemStatus[]) => void;
   formatScore: (rating: number) => string;
   formatScoreOutOfTen: (rating: number) => string;
@@ -72,6 +74,7 @@ export function AppSettingsProvider({ userId, children }: { userId: string | nul
       setLibraryView: (libraryView) => patchSettings({ libraryView }),
       setExploreView: (exploreView) => patchSettings({ exploreView }),
       setColorScheme: (colorScheme) => patchSettings({ colorScheme }),
+      setTheme: (theme) => patchSettings({ theme }),
       setLibraryExpanded: (libraryExpanded) => patchSettings({ libraryExpanded }),
       formatScore: (rating) => formatScore(rating, settings.ratingSystem),
       formatScoreOutOfTen: (rating) => formatScoreOutOfTen(rating, settings.ratingSystem),
@@ -81,7 +84,7 @@ export function AppSettingsProvider({ userId, children }: { userId: string | nul
 
   return (
     <AppSettingsContext.Provider value={value}>
-      <ColorsProvider scheme={settings.colorScheme}>{children}</ColorsProvider>
+      <ColorsProvider theme={settings.theme} scheme={settings.colorScheme}>{children}</ColorsProvider>
     </AppSettingsContext.Provider>
   );
 }

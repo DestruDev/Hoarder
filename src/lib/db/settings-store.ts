@@ -4,13 +4,23 @@ import { getActiveUserId } from './active-user';
 import { notifyLocalWrite } from './changes';
 import { db } from './client';
 import { appSettings } from './schema';
-import { ITEM_STATUSES, type AppSettings, type CollectionView, type ColorScheme, type ItemStatus, type RatingSystem } from './types';
+import {
+  ITEM_STATUSES,
+  THEMES,
+  type AppSettings,
+  type CollectionView,
+  type ColorScheme,
+  type ItemStatus,
+  type RatingSystem,
+  type ThemeName,
+} from './types';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   ratingSystem: 'decimal',
   libraryView: 'list',
   exploreView: 'card',
   colorScheme: 'dark',
+  theme: 'classic',
   libraryExpanded: ['in_progress'],
 };
 
@@ -27,6 +37,10 @@ function normalizeCollectionView(
 
 function normalizeColorScheme(value: string | null | undefined): ColorScheme {
   return value === 'light' ? 'light' : 'dark';
+}
+
+function normalizeTheme(value: string | null | undefined): ThemeName {
+  return THEMES.find((theme) => theme === value) ?? DEFAULT_APP_SETTINGS.theme;
 }
 
 function normalizeLibraryExpanded(value: string | ItemStatus[] | null | undefined): ItemStatus[] {
@@ -48,6 +62,7 @@ function normalizeSettings(input: StoredSettings | null | undefined): AppSetting
     libraryView: normalizeCollectionView(input?.libraryView, DEFAULT_APP_SETTINGS.libraryView),
     exploreView: normalizeCollectionView(input?.exploreView, DEFAULT_APP_SETTINGS.exploreView),
     colorScheme: normalizeColorScheme(input?.colorScheme),
+    theme: normalizeTheme(input?.theme),
     libraryExpanded: normalizeLibraryExpanded(input?.libraryExpanded),
   };
 }
@@ -83,6 +98,7 @@ async function writeAppSettings(input: AppSettings, updatedAt: string): Promise<
       libraryView: nextSettings.libraryView,
       exploreView: nextSettings.exploreView,
       colorScheme: nextSettings.colorScheme,
+      theme: nextSettings.theme,
       libraryExpanded: nextSettings.libraryExpanded.join(','),
       updatedAt,
     })
@@ -93,6 +109,7 @@ async function writeAppSettings(input: AppSettings, updatedAt: string): Promise<
         libraryView: nextSettings.libraryView,
         exploreView: nextSettings.exploreView,
         colorScheme: nextSettings.colorScheme,
+        theme: nextSettings.theme,
         libraryExpanded: nextSettings.libraryExpanded.join(','),
         updatedAt,
       },

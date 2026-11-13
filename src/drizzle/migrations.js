@@ -34,6 +34,7 @@ import m0029 from './0029_catalog_search_identity.sql';
 import m0030 from './0030_drop_feed_notifications.sql';
 import m0031 from './0031_sync_change_seq.sql';
 import m0032 from './0032_profile_favorites.sql';
+import m0033 from './0033_app_theme.sql';
 
   export default {
     journal,
@@ -70,7 +71,8 @@ m0028,
 m0029,
 m0030,
 m0031,
-m0032
+m0032,
+m0033
     }
   }
   

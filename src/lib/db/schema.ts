@@ -1,6 +1,16 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import type { CollectionView, ColorScheme, ComicOrigin, ItemStatus, MediaType, RatingSystem, ReleaseStatus, SavedFilterTab } from './types';
+import type {
+  CollectionView,
+  ColorScheme,
+  ComicOrigin,
+  ItemStatus,
+  MediaType,
+  RatingSystem,
+  ReleaseStatus,
+  SavedFilterTab,
+  ThemeName,
+} from './types';
 
 export const items = sqliteTable('items', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -51,6 +61,7 @@ export const appSettings = sqliteTable('app_settings', {
   libraryView: text('library_view').notNull().default('list').$type<CollectionView>(),
   exploreView: text('explore_view').notNull().default('card').$type<CollectionView>(),
   colorScheme: text('color_scheme').notNull().default('dark').$type<ColorScheme>(),
+  theme: text('theme').notNull().default('classic').$type<ThemeName>(),
   // Comma-separated ItemStatus list of library sections that start expanded.
   libraryExpanded: text('library_expanded').notNull().default('in_progress'),
   updatedAt: text('updated_at'),

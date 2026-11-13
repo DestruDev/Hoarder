@@ -34,7 +34,7 @@ export { createSavedFilter, deleteSavedFilter, getSavedFilters } from './saved-f
 export { DEFAULT_APP_SETTINGS, getAppSettings, saveAppSettings } from './settings-store';
 export { clearLibrary, resetAndSeed } from './seed';
 export { appSettings, catalog, items, profile, relatedMedia, savedFilters } from './schema';
-export { COLLECTION_VIEWS, COLOR_SCHEMES, PROFILE_FAVORITE_LIMIT, SAVED_FILTER_LIMIT, parseFavoriteIds, COMIC_ORIGINS, ITEM_STATUSES, MEDIA_TYPES, RATING_SYSTEMS, RELEASE_STATUSES, SHOW_MEDIA_TYPES, isChapteredMediaType, isComicMediaType, isPagedMediaType, isShowMediaType } from './types';
+export { COLLECTION_VIEWS, COLOR_SCHEMES, THEMES, PROFILE_FAVORITE_LIMIT, SAVED_FILTER_LIMIT, parseFavoriteIds, COMIC_ORIGINS, ITEM_STATUSES, MEDIA_TYPES, RATING_SYSTEMS, RELEASE_STATUSES, SHOW_MEDIA_TYPES, isChapteredMediaType, isComicMediaType, isPagedMediaType, isShowMediaType } from './types';
 export type {
   CatalogItem,
   ComicOrigin,
@@ -45,6 +45,7 @@ export type {
   RatingSystem,
   CollectionView,
   ColorScheme,
+  ThemeName,
   AppSettings,
   NewCatalogItem,
   NewItemInput,
