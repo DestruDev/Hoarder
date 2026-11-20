@@ -1,0 +1,29 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after about a week without activity. A tiny read
+# every few days keeps the shared Expo link working for people trying the app.
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        env:
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_KEY }}
+        # The anon role has no table access, so Postgres answers 401 "permission
+        # denied". That still reaches the database, which is all we need. The run
+        # fails only if the project is unreachable or paused (no answer or 5xx).
+        run: |
+          code=$(curl --silent --max-time 30 -o /dev/null -w "%{http_code}" \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/profiles?select=user_id&limit=1")
+          echo "HTTP $code"
+          if [ "$code" = "000" ] || [ "$code" -ge 500 ]; then
+            echo "Supabase did not respond normally; the project may be paused."
+            exit 1
+          fi
