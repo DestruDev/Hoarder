@@ -22,6 +22,9 @@ export const MEDIA_FIELDS = `
       status
       countryOfOrigin
       episodes
+      nextAiringEpisode {
+        episode
+      }
       chapters
       averageScore
       season
@@ -86,6 +89,8 @@ export type AnilistMedia = {
   status?: string | null;
   countryOfOrigin?: string | null;
   episodes?: number | null;
+  // Set while airing; episodes before it have aired.
+  nextAiringEpisode?: { episode?: number | null } | null;
   chapters?: number | null;
   averageScore?: number | null;
   season?: string | null;
@@ -191,6 +196,17 @@ export function mapComicOrigin(country: string | null | undefined): ComicOrigin 
   }
 }
 
+// AniList leaves episodes empty until a show finishes. While it's airing, use the
+// episodes aired so far (the one before the next to air).
+function episodeCount(media: AnilistMedia): number | null {
+  if (media.episodes != null) {
+    return media.episodes;
+  }
+
+  const next = media.nextAiringEpisode?.episode;
+  return next != null && next > 1 ? next - 1 : null;
+}
+
 export function mapMedia(media: AnilistMedia, mediaType: 'anime' | 'comic'): NewCatalogItem | null {
   if (media.format && SKIP_FORMATS.has(media.format)) {
     return null;
@@ -207,7 +223,7 @@ export function mapMedia(media: AnilistMedia, mediaType: 'anime' | 'comic'): New
     coverImageUrl: media.coverImage?.large ?? null,
     releaseStatus: mapReleaseStatus(media.status),
     mangaOrigin: mediaType === 'comic' ? mapComicOrigin(media.countryOfOrigin) ?? 'japanese' : null,
-    totalEpisodes: mediaType === 'anime' ? media.episodes ?? null : null,
+    totalEpisodes: mediaType === 'anime' ? episodeCount(media) : null,
     totalChapters: mediaType === 'comic' ? media.chapters ?? null : null,
     globalRating: scoreOutOfTen(media.averageScore, 100),
     season: mapSeason(media),

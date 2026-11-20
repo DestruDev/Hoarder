@@ -103,7 +103,10 @@ export function MediaDetail({
         Status: {media.releaseStatus ? releaseStatusLabel(media.releaseStatus, media.mediaType) : '—'}
       </Text>
       {isShowMediaType(media.mediaType) ? (
-        <Text>Episodes: {totalEpisodes ?? '—'}</Text>
+        <Text>
+          Episodes: {totalEpisodes ?? '—'}
+          {totalEpisodes != null && media.releaseStatus === 'releasing' ? ' so far' : ''}
+        </Text>
       ) : null}
       {isChapteredMediaType(media.mediaType, media.mangaOrigin) ? (
         <Text>Chapters: {totalChapters ?? '—'}</Text>
