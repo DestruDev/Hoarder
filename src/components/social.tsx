@@ -16,7 +16,7 @@ import { MediaCover } from '@/components/media-cover';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
-import { findCatalogItemByTitleAndType } from '@/lib/db';
+import { findCatalogItemByTitleAndType, isChapteredMediaType, isShowMediaType } from '@/lib/db';
 import { STATUS_LABELS, mediaTypeLabel } from '@/lib/status-labels';
 import { displayNameFor, getLikesPreview, type FeedActivity, type UserSummary } from '@/lib/social';
 
@@ -68,10 +68,51 @@ function planVerb(mediaType: string): string {
   }
 }
 
+// Shown before the media type: watch, read or play. "Other" gets a neutral box.
+function mediaIcon(mediaType: string): keyof typeof Ionicons.glyphMap {
+  switch (mediaType) {
+    case 'movie':
+    case 'tv':
+    case 'anime':
+      return 'tv-outline';
+    case 'book':
+    case 'comic':
+      return 'book-outline';
+    case 'game':
+      return 'game-controller-outline';
+    default:
+      return 'cube-outline';
+  }
+}
+
 // Adding a title straight to Completed, Dropped or Plan to Start reads the same
 // as moving it there later, so the feed doesn't mix "added to Completed" with
 // "completed".
+// "watched episode 5 of", "read chapters 1–4 of", "read pages 41–80 of".
+function progressVerb(activity: FeedActivity): string | null {
+  const { progressFrom: from, progressTo: to } = activity;
+  if (from == null || to == null) {
+    return null;
+  }
+
+  const isShow = isShowMediaType(activity.mediaType);
+  const unit = isShow
+    ? 'episode'
+    : isChapteredMediaType(activity.mediaType, activity.mangaOrigin)
+      ? 'chapter'
+      : 'page';
+  const range = from === to ? `${unit} ${to}` : `${unit}s ${from}–${to}`;
+  return `${isShow ? 'watched' : 'read'} ${range} of`;
+}
+
 function activityVerb(activity: FeedActivity): string {
+  if (activity.kind === 'progress') {
+    const verb = progressVerb(activity);
+    if (verb) {
+      return verb;
+    }
+  }
+
   switch (activity.status) {
     case 'completed':
       return 'completed';
@@ -204,9 +245,28 @@ export function ActivityRow({
               {activity.title}
             </Text>
           </Text>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-            {mediaTypeLabel(activity.mediaType, activity.mangaOrigin)} · {timeAgo(activity.createdAt)}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons
+              name={mediaIcon(activity.mediaType)}
+              size={13}
+              color={colors.textMuted}
+              style={{ marginRight: 4 }}
+              accessible={false}
+            />
+            <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+              {mediaTypeLabel(activity.mediaType, activity.mangaOrigin)} ·{' '}
+            </Text>
+            <Ionicons
+              name="time-outline"
+              size={13}
+              color={colors.textMuted}
+              style={{ marginRight: 3 }}
+              accessible={false}
+            />
+            <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+              {timeAgo(activity.createdAt)}
+            </Text>
+          </View>
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', height: 32 }}>

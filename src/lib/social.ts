@@ -15,12 +15,15 @@ export type FeedActivity = {
   username: string | null;
   displayName: string | null;
   avatarUrl: string | null;
-  kind: 'added' | 'status';
+  kind: 'added' | 'status' | 'progress';
   status: ItemStatus;
   title: string;
   mediaType: MediaType;
   mangaOrigin: ComicOrigin | null;
   coverImageUrl: string | null;
+  // 'progress' only: the episodes, chapters or pages finished (both inclusive).
+  progressFrom: number | null;
+  progressTo: number | null;
   createdAt: string;
   likeCount: number;
   liked: boolean;
@@ -110,6 +113,8 @@ type FeedRow = {
   media_type: MediaType;
   manga_origin: ComicOrigin | null;
   cover_image_url: string | null;
+  progress_from: number | null;
+  progress_to: number | null;
   created_at: string;
   like_count: number;
   liked: boolean;
@@ -146,6 +151,8 @@ export async function getFeed(
     mediaType: row.media_type,
     mangaOrigin: row.manga_origin,
     coverImageUrl: row.cover_image_url,
+    progressFrom: row.progress_from,
+    progressTo: row.progress_to,
     createdAt: row.created_at,
     likeCount: Number(row.like_count),
     liked: row.liked,
