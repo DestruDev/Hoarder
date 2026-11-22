@@ -105,7 +105,7 @@ export function MediaDetail({
       {isShowMediaType(media.mediaType) ? (
         <Text>
           Episodes: {totalEpisodes ?? '—'}
-          {totalEpisodes != null && media.releaseStatus === 'releasing' ? ' so far' : ''}
+          {totalEpisodes != null && media.releaseStatus === 'releasing' ? ' aired' : ''}
         </Text>
       ) : null}
       {isChapteredMediaType(media.mediaType, media.mangaOrigin) ? (

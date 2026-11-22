@@ -30,6 +30,7 @@ import {
   matchesDateRules,
   releaseDateOf,
 } from '@/lib/media-search';
+import { libraryProgress, type LibraryProgress } from '@/lib/library-progress';
 import { catalogKey, sortEntries } from '@/lib/media-sort';
 import { libraryCountLabel, STATUS_LABELS } from '@/lib/status-labels';
 import { useDataVersion } from '@/lib/sync';
@@ -136,6 +137,19 @@ export default function LibraryScreen() {
     }));
   }
 
+  // Optimistic: the row updates right away, so quick repeated taps each add one.
+  async function incrementProgress(item: Item, progress: LibraryProgress) {
+    const next = progress.current + 1;
+    setItems((current) =>
+      current.map((row) => (row.id === item.id ? { ...row, [progress.field]: next } : row)),
+    );
+    try {
+      await updateItem(item.id, { [progress.field]: next });
+    } catch (saveError: unknown) {
+      setError(saveError instanceof Error ? saveError.message : 'Failed to save progress');
+    }
+  }
+
   function renderItem(item: Item) {
     const notesButton = item.notes?.trim() ? (
       <Pressable
@@ -182,6 +196,21 @@ export default function LibraryScreen() {
       );
     }
 
+    const progress = libraryProgress(item, catalogByKey.get(catalogKey(item)));
+    const subtitle =
+      progress?.label ??
+      libraryCountLabel(item.mediaType, {
+        mangaOrigin: item.mangaOrigin,
+        // No progress logged yet reads as the total ("20 episodes"), not "0 / 20".
+        currentEpisodes: progress ? null : item.currentEpisodes,
+        totalEpisodes: progress?.field === 'currentEpisodes' ? progress.total : item.totalEpisodes,
+        currentPages: progress ? null : item.currentPages,
+        totalPages: progress?.field === 'currentPages' ? progress.total : item.totalPages,
+        currentChapters: progress ? null : item.currentChapters,
+        totalChapters: progress?.field === 'currentChapters' ? progress.total : item.totalChapters,
+        completed: item.status === 'completed',
+      });
+
     return (
       <View
         key={item.id}
@@ -196,22 +225,36 @@ export default function LibraryScreen() {
           <Pressable style={{ flex: 1 }}>
             <MediaRow
               title={item.title}
-              subtitle={libraryCountLabel(item.mediaType, {
-                mangaOrigin: item.mangaOrigin,
-                currentEpisodes: item.currentEpisodes,
-                totalEpisodes: item.totalEpisodes,
-                currentPages: item.currentPages,
-                totalPages: item.totalPages,
-                currentChapters: item.currentChapters,
-                totalChapters: item.totalChapters,
-                completed: item.status === 'completed',
-              })}
+              subtitle={subtitle}
               rating={item.rating}
               coverImageUrl={item.coverImageUrl}
+              progress={progress ? (progress.fraction ?? null) : undefined}
             />
           </Pressable>
         </Link>
         {notesButton}
+        {progress ? (
+          <Pressable
+            onPress={() => void incrementProgress(item, progress)}
+            disabled={!progress.canIncrement}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={`Add one ${progress.unit}`}
+            accessibilityState={{ disabled: !progress.canIncrement }}
+            style={({ pressed }) => ({
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: colors.border,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: pressed ? colors.surface : 'transparent',
+              opacity: progress.canIncrement ? 1 : 0.35,
+            })}>
+            <Ionicons name="add" size={20} color={colors.text} />
+          </Pressable>
+        ) : null}
       </View>
     );
   }

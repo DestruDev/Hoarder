@@ -75,11 +75,14 @@ export function MediaRow({
   subtitle,
   rating,
   coverImageUrl,
+  progress,
 }: {
   title: string;
   subtitle: string;
   rating?: number | null;
   coverImageUrl?: string | null;
+  // 0..1 draws a progress bar under the subtitle; null/undefined draws none.
+  progress?: number | null;
 }) {
   const colors = useColors();
   const { formatScore } = useAppSettings();
@@ -90,6 +93,25 @@ export function MediaRow({
       <View style={{ flex: 1 }}>
         <Text>{title}</Text>
         <Text style={{ color: colors.textMuted }}>{subtitle}</Text>
+        {progress != null ? (
+          <View
+            style={{
+              height: 4,
+              borderRadius: 2,
+              marginVertical: 6,
+              backgroundColor: colors.border,
+              overflow: 'hidden',
+            }}>
+            <View
+              style={{
+                width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`,
+                height: '100%',
+                borderRadius: 2,
+                backgroundColor: colors.accent,
+              }}
+            />
+          </View>
+        ) : null}
         {rating != null ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Ionicons name="star" size={12} color={colors.textMuted} />
