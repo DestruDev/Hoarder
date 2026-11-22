@@ -118,6 +118,8 @@ function activityVerb(activity: FeedActivity): string {
       return 'completed';
     case 'dropped':
       return 'dropped';
+    case 'on_hold':
+      return 'put a hold on';
     case 'planning':
       return planVerb(activity.mediaType);
     default:
