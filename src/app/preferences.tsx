@@ -263,7 +263,7 @@ function ThemePicker({
 
 export default function PreferencesScreen() {
   const colors = useColors();
-  const [tab, setTab] = useState<PreferenceTab>('library');
+  const [tab, setTab] = useState<PreferenceTab>(PREFERENCE_TABS[0]);
   const {
     ratingSystem,
     setRatingSystem,
