@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +9,8 @@ import { Screen, Text, TextInput } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
 import { MIN_PASSWORD_LENGTH } from '@/constants/auth';
 import { isSupabaseConfigured } from '@/lib/supabase';
+
+const LOGO = require('../../assets/images/splash-icon.png');
 
 // reset_request: enter email, get a code. reset_verify: code + new password.
 type Mode = 'sign_in' | 'sign_up' | 'reset_request' | 'reset_verify';
@@ -134,6 +137,9 @@ export default function LoginScreen() {
           gap: 14,
         }}>
         <View style={{ gap: 6, marginBottom: 12 }}>
+          {/* The image has some padding around the crate; pull it left so the
+              crate lines up with the title. */}
+          <Image source={LOGO} style={{ width: 80, height: 80, marginLeft: -9 }} />
           <Text style={{ fontSize: 34, fontWeight: '700' }}>Hoarder</Text>
           <Text style={{ color: colors.textMuted }}>
             {SUBTITLES[mode]}

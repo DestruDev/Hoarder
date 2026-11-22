@@ -27,6 +27,7 @@ import {
 SplashScreen.preventAutoHideAsync();
 
 const PREFETCH_PER_SECTION = 6;
+const LOGO = require('../../assets/images/splash-icon.png');
 
 function prefetchExploreCovers(items: CatalogItem[]) {
   const counts = new Map<string, number>();
@@ -55,7 +56,9 @@ function LoadingScreen({ progress }: { progress: SeedProgress | null }) {
 
   return (
     <Screen style={{ alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
-      <ActivityIndicator size="large" color={colors.text} />
+      {/* Same logo and size as the native splash, so startup reads as one screen. */}
+      <Image source={LOGO} style={{ width: 140, height: 140 }} />
+      <ActivityIndicator color={colors.textMuted} />
       <Text>{progress?.label ?? 'Loading…'}</Text>
       {percent != null ? <Text style={{ color: colors.textMuted }}>{percent}%</Text> : null}
     </Screen>
