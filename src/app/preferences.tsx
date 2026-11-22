@@ -302,7 +302,7 @@ export default function PreferencesScreen() {
                 alignItems: 'center',
                 paddingHorizontal: 12,
                 backgroundColor: selected ? colors.searchBarBackground : colors.background,
-                borderColor: selected ? colors.text : colors.border,
+                borderColor: selected ? colors.accent : colors.border,
                 borderWidth: 1,
                 borderRadius: 10,
                 paddingVertical: 10,

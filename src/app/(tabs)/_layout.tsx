@@ -38,7 +38,7 @@ export default function TabLayout() {
               backgroundColor: colors.background,
               borderTopColor: colors.border,
             },
-            tabBarActiveTintColor: colors.text,
+            tabBarActiveTintColor: colors.accent,
             tabBarInactiveTintColor: colors.placeholder,
           }}>
           <Tabs.Screen
