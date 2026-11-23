@@ -145,7 +145,7 @@ function DatePickerModal({
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,
           }}>
-          <Text style={{ fontSize: 18 }}>{title}</Text>
+          <Text variant="headline">{title}</Text>
           {/* Mounted only while open, so the wheels start at the current value. */}
           {visible ? <DateWheels initial={value} optional={optional} onDone={onDone} /> : null}
         </View>

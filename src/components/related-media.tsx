@@ -91,7 +91,7 @@ export function RelatedMediaSection({ media }: { media: RelatedSource }) {
 
   return (
     <View style={{ gap: 8, marginTop: 8 }}>
-      <Text style={{ fontSize: 17, fontWeight: '600' }}>Related</Text>
+      <Text variant="heading" accessibilityRole="header">Related</Text>
       {related == null ? (
         <Text style={{ color: colors.textMuted }}>Loading...</Text>
       ) : (

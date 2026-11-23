@@ -150,8 +150,12 @@ export function LibraryStatusGroup({
             }),
           }}
         />
-        <Text style={{ flex: 1 }}>{title}</Text>
-        <Text style={{ color: colors.textMuted, marginRight: 8 }}>{count}</Text>
+        <Text variant="headline" style={{ flex: 1 }}>
+          {title}
+        </Text>
+        <Text variant="secondary" style={{ marginRight: 8 }}>
+          {count}
+        </Text>
         <Animated.View
           style={{
             transform: [

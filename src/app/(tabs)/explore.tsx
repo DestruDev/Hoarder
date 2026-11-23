@@ -359,7 +359,11 @@ type ExploreSection = CatalogSection & { items: ExploreItem[] };
 const POSTER_STRIDE = 120 + 12;
 
 function SectionTitle({ title, first }: { title: string; first: boolean }) {
-  return <Text style={{ fontSize: 18, marginTop: first ? 0 : 20, marginBottom: 10 }}>{title}</Text>;
+  return (
+    <Text variant="heading" accessibilityRole="header" style={{ marginTop: first ? 0 : 20, marginBottom: 10 }}>
+      {title}
+    </Text>
+  );
 }
 
 function RowSeparator() {
@@ -383,7 +387,9 @@ const PosterSection = memo(function PosterSection({
 }) {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ fontSize: 18 }}>{section.title}</Text>
+      <Text variant="heading" accessibilityRole="header">
+        {section.title}
+      </Text>
       <FlatList
         horizontal
         data={section.items}

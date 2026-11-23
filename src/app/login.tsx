@@ -140,7 +140,7 @@ export default function LoginScreen() {
           {/* The image has some padding around the crate; pull it left so the
               crate lines up with the title. */}
           <Image source={LOGO} style={{ width: 80, height: 80, marginLeft: -9 }} />
-          <Text style={{ fontSize: 34, fontWeight: '700' }}>Hoarder</Text>
+          <Text variant="display">Hoarder</Text>
           <Text style={{ color: colors.textMuted }}>
             {SUBTITLES[mode]}
           </Text>

@@ -12,15 +12,24 @@ import {
 } from 'react-native';
 
 import { useColors } from '@/components/theme-colors';
+import { TYPE, type TextVariant } from '@/constants/typography';
 
 export function Screen({ style, ...props }: ViewProps) {
   const colors = useColors();
   return <View style={[{ flex: 1, backgroundColor: colors.background }, style]} {...props} />;
 }
 
-export function Text({ style, ...props }: TextProps) {
+// variant picks a style from the type scale; secondary and caption text is
+// muted by default. An explicit style still wins.
+export function Text({ style, variant, ...props }: TextProps & { variant?: TextVariant }) {
   const colors = useColors();
-  return <RNText style={[{ color: colors.text }, style]} {...props} />;
+  const muted = variant === 'secondary' || variant === 'caption';
+  return (
+    <RNText
+      style={[{ color: muted ? colors.textMuted : colors.text }, variant ? TYPE[variant] : null, style]}
+      {...props}
+    />
+  );
 }
 
 export function TextInput({ style, placeholderTextColor, ...props }: TextInputProps) {

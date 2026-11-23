@@ -80,7 +80,7 @@ export function NotesModal({
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,
           }}>
-          <Text style={{ fontSize: 18 }}>Notes</Text>
+          <Text variant="headline">Notes</Text>
           <Text style={{ color: colors.textMuted }}>{title}</Text>
           <TextInput
             value={draft}

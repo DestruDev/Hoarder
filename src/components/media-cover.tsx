@@ -91,8 +91,8 @@ export function MediaRow({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <MediaCover uri={coverImageUrl} width={72} height={100} />
       <View style={{ flex: 1 }}>
-        <Text>{title}</Text>
-        <Text style={{ color: colors.textMuted }}>{subtitle}</Text>
+        <Text variant="itemTitle">{title}</Text>
+        <Text variant="secondary">{subtitle}</Text>
         {progress != null ? (
           <View
             style={{
@@ -115,7 +115,7 @@ export function MediaRow({
         {rating != null ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Ionicons name="star" size={12} color={colors.textMuted} />
-            <Text style={{ color: colors.textMuted }}>{formatScore(rating)}</Text>
+            <Text variant="secondary">{formatScore(rating)}</Text>
           </View>
         ) : null}
       </View>
@@ -149,7 +149,7 @@ export function MediaPoster({
       {rating != null ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name="star" size={12} color={colors.textMuted} />
-          <Text style={{ color: colors.textMuted }}>{formatScore(rating)}</Text>
+          <Text variant="secondary">{formatScore(rating)}</Text>
         </View>
       ) : null}
     </View>

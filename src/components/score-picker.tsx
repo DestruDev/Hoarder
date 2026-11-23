@@ -236,7 +236,7 @@ export function ScorePickerModal({
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,
           }}>
-          <Text style={{ fontSize: 18 }}>Score</Text>
+          <Text variant="headline">Score</Text>
           {visible ? <ScorePicker key={ratingSystem} value={value} onChange={onChange} /> : null}
           <Pressable
             onPress={() => {

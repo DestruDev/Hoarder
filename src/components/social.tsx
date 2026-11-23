@@ -232,7 +232,7 @@ export function ActivityRow({
                 accessibilityLabel={`${name}'s profile`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
                 <ProfileAvatar uri={activity.avatarUrl} size={20} />
-                <Text style={{ fontWeight: '600' }} numberOfLines={1}>
+                <Text variant="itemTitle" numberOfLines={1}>
                   {name}
                 </Text>
               </Pressable>
@@ -255,7 +255,7 @@ export function ActivityRow({
               style={{ marginRight: 4 }}
               accessible={false}
             />
-            <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+            <Text variant="secondary">
               {mediaTypeLabel(activity.mediaType, activity.mangaOrigin)} ·{' '}
             </Text>
             <Ionicons
@@ -265,7 +265,7 @@ export function ActivityRow({
               style={{ marginRight: 3 }}
               accessible={false}
             />
-            <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+            <Text variant="secondary">
               {timeAgo(activity.createdAt)}
             </Text>
           </View>

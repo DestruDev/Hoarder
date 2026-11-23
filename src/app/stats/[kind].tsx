@@ -25,7 +25,7 @@ function Headline({ value, label }: { value: string; label: string }) {
   const colors = useColors();
   return (
     <View style={{ alignItems: 'center', paddingVertical: 12, gap: 2 }}>
-      <Text style={{ fontSize: 34, fontWeight: '700' }}>{value}</Text>
+      <Text variant="display">{value}</Text>
       <Text style={{ color: colors.textMuted }}>{label}</Text>
     </View>
   );

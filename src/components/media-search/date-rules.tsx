@@ -215,7 +215,7 @@ export function WheelPickerModal<T>({
             paddingBottom: Math.max(insets.bottom, 16),
             gap: 10,
           }}>
-          <Text style={{ fontSize: 18 }}>{title}</Text>
+          <Text variant="headline">{title}</Text>
           {visible ? (
             <WheelPicker
               options={options}

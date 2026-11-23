@@ -81,7 +81,7 @@ export default function AccountScreen() {
 
   return (
     <ScreenScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 8 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600' }}>
+      <Text variant="headline" accessibilityRole="header">
         Username
       </Text>
       <Pressable
@@ -108,7 +108,7 @@ export default function AccountScreen() {
       </Text>
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
 
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
+      <Text variant="headline" accessibilityRole="header" style={{ marginTop: 24 }}>
         Password
       </Text>
       <Pressable
@@ -130,7 +130,7 @@ export default function AccountScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
       </Pressable>
 
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
+      <Text variant="headline" accessibilityRole="header" style={{ marginTop: 24 }}>
         Privacy
       </Text>
       <View
@@ -163,7 +163,7 @@ export default function AccountScreen() {
       </Text>
       {privacyError ? <Text style={{ color: colors.danger }}>{privacyError}</Text> : null}
 
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', marginTop: 24 }}>
+      <Text variant="headline" accessibilityRole="header" style={{ marginTop: 24 }}>
         Import
       </Text>
       <View style={{ gap: 8 }}>

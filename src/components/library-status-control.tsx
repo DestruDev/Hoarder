@@ -333,7 +333,7 @@ export function LibraryStatusControl({
               gap: 10,
               minHeight: open === 'progress' ? 300 : undefined,
             }}>
-            <Text style={{ fontSize: 18 }}>{title}</Text>
+            <Text variant="headline">{title}</Text>
 
             {open === 'status' && selectedStatus ? (
               <WheelPicker

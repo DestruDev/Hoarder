@@ -49,7 +49,9 @@ export function ProfileFavorites({
 
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700' }}>Favorites</Text>
+      <Text variant="heading" accessibilityRole="header">
+        Favorites
+      </Text>
       <View style={{ flexDirection: 'row', gap }}>
         {favorites.map((row) => {
           const poster = (

@@ -31,11 +31,11 @@ function Tile({ label, value, onPress }: { label: string; value: string; onPress
         opacity: pressed ? 0.6 : 1,
         gap: 2,
       })}>
-      <Text style={{ fontSize: 18, fontWeight: '700' }} numberOfLines={1}>
+      <Text variant="heading" numberOfLines={1}>
         {value}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-        <Text style={{ color: colors.textMuted, fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
+        <Text variant="secondary" style={{ flexShrink: 1 }} numberOfLines={1}>
           {label}
         </Text>
         <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
@@ -58,7 +58,9 @@ function StatsHeader({ collapsed, onToggle }: { collapsed: boolean; onToggle: ()
       accessibilityLabel={collapsed ? 'Show stats' : 'Hide stats'}
       hitSlop={8}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Text style={{ fontWeight: '700' }}>Stats</Text>
+      <Text variant="heading" accessibilityRole="header">
+        Stats
+      </Text>
       <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={18} color={colors.textMuted} />
     </Pressable>
   );

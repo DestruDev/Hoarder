@@ -157,7 +157,7 @@ export default function UserScreen() {
               ) : null}
             </View>
             {profile && canSeeActivity ? (
-              <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', paddingTop: 16 }}>
+              <Text variant="heading" accessibilityRole="header" style={{ paddingTop: 16 }}>
                 Recent Activity
               </Text>
             ) : null}
