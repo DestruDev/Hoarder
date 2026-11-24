@@ -104,7 +104,7 @@ export type Profile = {
   favoriteItemIds: string[];
 };
 
-export const PROFILE_FAVORITE_LIMIT = 3;
+export const PROFILE_FAVORITE_LIMIT = 5;
 
 export function parseFavoriteIds(value: string | null | undefined): string[] {
   const ids = (value ?? '').split(',').map((id) => id.trim()).filter(Boolean);

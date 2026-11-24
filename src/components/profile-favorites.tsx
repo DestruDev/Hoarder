@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { MediaPoster } from '@/components/media-cover';
 import { Text } from '@/components/themed';
@@ -23,8 +23,9 @@ export function resolveFavorites(ids: string[], library: ProfileLibraryRow[]): P
   });
 }
 
-// Up to 3 posters under the profile header. Yours open the library item; someone
-// else's open the title's catalog page when this device has it.
+// Up to 5 posters under the profile header, in a row that scrolls sideways.
+// Yours open the library item; someone else's open the title's catalog page
+// when this device has it.
 export function ProfileFavorites({
   favorites,
   catalog,
@@ -43,8 +44,11 @@ export function ProfileFavorites({
   }
 
   const gap = 12;
-  // Capped so the three posters stay poster-sized in landscape.
-  const posterWidth = Math.min(140, Math.floor((windowWidth - horizontalPadding - gap * 2) / 3));
+  // Three fill the width. With more, posters shrink a little so the next one
+  // peeks in at the edge and the row reads as scrollable. Capped so posters
+  // stay poster-sized in landscape.
+  const across = favorites.length > 3 ? 3.4 : 3;
+  const posterWidth = Math.min(140, Math.floor((windowWidth - horizontalPadding - gap * 2) / across));
   const posterHeight = Math.round(posterWidth * 1.4);
 
   return (
@@ -52,7 +56,13 @@ export function ProfileFavorites({
       <Text variant="heading" accessibilityRole="header">
         Favorites
       </Text>
-      <View style={{ flexDirection: 'row', gap }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        // Runs to the screen edges, so posters scroll out of view under the
+        // edge rather than being cut off at the page padding.
+        style={{ marginHorizontal: -horizontalPadding / 2 }}
+        contentContainerStyle={{ gap, paddingHorizontal: horizontalPadding / 2 }}>
         {favorites.map((row) => {
           const poster = (
             <MediaPoster
@@ -85,7 +95,7 @@ export function ProfileFavorites({
             <View key={key}>{poster}</View>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }

@@ -47,7 +47,7 @@ export const profile = sqliteTable('profile', {
   name: text('name'),
   description: text('description'),
   avatarUrl: text('avatar_url'),
-  // Up to 3 favorite item sync_ids, comma-separated, in display order.
+  // Up to 5 favorite item sync_ids, comma-separated, in display order.
   favoriteItemIds: text('favorite_item_ids'),
   updatedAt: text('updated_at'),
   // Local upload counter, stamped by triggers on every write (migration 0031).
