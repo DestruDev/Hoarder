@@ -5,6 +5,7 @@ import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { useAppSettings } from '@/components/app-settings';
 import { formatDateLabel } from '@/components/date-picker';
+import { FollowedStatuses } from '@/components/followed-statuses';
 import { ItemActionsMenu } from '@/components/item-actions-menu';
 import { LibraryStatusControl } from '@/components/library-status-control';
 import { MediaCover } from '@/components/media-cover';
@@ -45,8 +46,8 @@ const SYNOPSIS_COLLAPSE_LENGTH = 220;
 
 // A title's page (from the library or the catalog): the cover beside the title
 // and key facts, over a blurred copy of the cover; then your status / progress /
-// score buttons, your dates and notes, genres, the synopsis, a details grid and
-// Related.
+// score buttons, your dates and notes, genres, the synopsis, a details grid,
+// where people you follow are with it, and Related.
 export function MediaDetail({
   media,
   libraryItem,
@@ -119,6 +120,7 @@ export function MediaDetail({
       <GenreChips genres={media.genres} />
       <Synopsis text={media.synopsis} />
       <DetailsGrid details={details} />
+      <FollowedStatuses media={media} />
       <RelatedMediaSection media={media} />
     </ScreenScrollView>
   );

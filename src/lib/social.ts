@@ -424,6 +424,54 @@ export async function getUserLibrary(userId: string): Promise<LibraryEntry[]> {
   }));
 }
 
+// Where someone you follow has a title: their status, score and progress.
+export type FollowedTitleStatus = {
+  userId: string;
+  username: string | null;
+  displayName: string | null;
+  avatarUrl: string | null;
+  status: ItemStatus;
+  rating: number | null;
+  currentEpisodes: number | null;
+  currentPages: number | null;
+  currentChapters: number | null;
+  totalEpisodes: number | null;
+  totalPages: number | null;
+  totalChapters: number | null;
+  updatedAt: string | null;
+};
+
+// Everyone you follow who has this title in their library, most recently
+// updated first. Matched like local titles: same type, title ignoring case.
+export async function getFollowedTitleStatuses(
+  title: string,
+  mediaType: MediaType,
+): Promise<FollowedTitleStatus[]> {
+  const { data, error } = await client().rpc('get_followed_title_statuses', {
+    target_title: title,
+    target_media_type: mediaType,
+  });
+  if (error) {
+    fail(error, 'Failed to load who has this');
+  }
+
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    userId: row.user_id as string,
+    username: (row.username as string | null) ?? null,
+    displayName: (row.display_name as string | null) ?? null,
+    avatarUrl: (row.avatar_url as string | null) ?? null,
+    status: row.status as ItemStatus,
+    rating: (row.rating as number | null) ?? null,
+    currentEpisodes: (row.current_episodes as number | null) ?? null,
+    currentPages: (row.current_pages as number | null) ?? null,
+    currentChapters: (row.current_chapters as number | null) ?? null,
+    totalEpisodes: (row.total_episodes as number | null) ?? null,
+    totalPages: (row.total_pages as number | null) ?? null,
+    totalChapters: (row.total_chapters as number | null) ?? null,
+    updatedAt: (row.updated_at as string | null) ?? null,
+  }));
+}
+
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
