@@ -54,12 +54,12 @@ export function dateToIso(year: number | null | undefined, month: number | null 
   return Number.isNaN(iso.getTime()) || iso.getUTCDate() !== day ? null : iso.toISOString();
 }
 
-// Hoarder scores run 1.0–10.0.
+// Hoarder scores run 0.1–10.0.
 function mapScore(score: number | null | undefined): number | null {
   if (!score || score <= 0) {
     return null;
   }
-  return Math.round(Math.min(10, Math.max(1, score)) * 10) / 10;
+  return Math.round(Math.min(10, Math.max(0.1, score)) * 10) / 10;
 }
 
 // Imports never show up in feeds. The server only posts activity for items

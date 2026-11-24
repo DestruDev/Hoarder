@@ -88,12 +88,13 @@ describe('planAnilistImport', () => {
     ]);
   });
 
-  it('treats a 0 score as unscored and keeps scores within 1–10', () => {
+  it('treats a 0 score as unscored and keeps scores within 0.1–10', () => {
     const plan = planAnilistImport(
       {
         anime: [
           entry({ title: 'A', score: 0 }),
           entry({ title: 'B', score: 0.5 }),
+          entry({ title: 'D', score: 0.04 }),
           entry({ title: 'C', score: 10 }),
         ],
         manga: [],
@@ -101,7 +102,7 @@ describe('planAnilistImport', () => {
       [],
       NOW,
     );
-    expect(plan.toAdd.map((planned) => planned.item.rating)).toEqual([null, 1, 10]);
+    expect(plan.toAdd.map((planned) => planned.item.rating)).toEqual([null, 0.5, 0.1, 10]);
   });
 
   it('puts manga progress in chapters and splits comics by origin', () => {

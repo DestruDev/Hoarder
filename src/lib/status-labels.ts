@@ -174,7 +174,8 @@ export function creatorLabel(mediaType: MediaType): string {
 
 export function formatScore(rating: number, ratingSystem: RatingSystem = 'decimal'): string {
   if (ratingSystem === 'whole') {
-    return String(Math.round(rating));
+    // Whole scores start at 1; a decimal score under 1 shows as 1.
+    return String(Math.max(1, Math.round(rating)));
   }
 
   const rounded = Math.round(rating * 10) / 10;

@@ -23,7 +23,8 @@ function buildScores(ratingSystem: RatingSystem): (number | null)[] {
     return scores;
   }
 
-  for (let tenths = 10; tenths <= 100; tenths += 1) {
+  // 0.1 to 10.0. (0.0 would read as unscored.)
+  for (let tenths = 1; tenths <= 100; tenths += 1) {
     scores.push(tenths / 10);
   }
   return scores;
@@ -35,7 +36,8 @@ function scoreEquals(left: number | null, right: number | null, ratingSystem: Ra
   }
 
   if (ratingSystem === 'whole') {
-    return Math.round(left) === Math.round(right);
+    // Whole scores start at 1, so a decimal score under 1 shows as 1.
+    return Math.max(1, Math.round(left)) === Math.max(1, Math.round(right));
   }
 
   return Math.round(left * 10) === Math.round(right * 10);
