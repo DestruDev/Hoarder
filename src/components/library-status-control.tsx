@@ -292,7 +292,7 @@ export function LibraryStatusControl({
       : libraryItem.status === 'completed' && (totalProgress ?? currentProgress) != null
         ? `${totalProgress ?? currentProgress}/${totalProgress ?? currentProgress} ${unit}`
         : `${currentProgress ?? '-'}/${totalProgress ?? '-'} ${unit}`;
-  const scoreLabel = libraryItem?.rating != null ? formatScoreOutOfTen(libraryItem.rating) : 'UNSCORED';
+  const scoreLabel = libraryItem?.rating != null ? `★ ${formatScoreOutOfTen(libraryItem.rating)}` : 'UNSCORED';
 
   return (
     <>
