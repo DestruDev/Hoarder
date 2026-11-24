@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { startAiringRefresh } from '@/lib/airing-refresh';
 import { setActiveUser } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
 import { startSync } from '@/lib/sync';
@@ -72,6 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const visibleSession = resettingPassword ? null : session;
   const userId = visibleSession?.user.id ?? null;
   useEffect(() => (userId ? startSync(userId) : undefined), [userId]);
+  // Aired episode counts for airing shows in the library (catalog only, not synced).
+  useEffect(() => (userId ? startAiringRefresh() : undefined), [userId]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

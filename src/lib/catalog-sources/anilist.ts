@@ -166,7 +166,7 @@ function pickTitle(title: AnilistTitle | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
-function mapReleaseStatus(status: string | null | undefined): ReleaseStatus | null {
+export function mapReleaseStatus(status: string | null | undefined): ReleaseStatus | null {
   switch (status) {
     case 'FINISHED':
       return 'released';
@@ -198,7 +198,7 @@ export function mapComicOrigin(country: string | null | undefined): ComicOrigin 
 
 // AniList leaves episodes empty until a show finishes. While it's airing, use the
 // episodes aired so far (the one before the next to air).
-function episodeCount(media: AnilistMedia): number | null {
+export function episodeCount(media: AnilistMedia): number | null {
   if (media.episodes != null) {
     return media.episodes;
   }

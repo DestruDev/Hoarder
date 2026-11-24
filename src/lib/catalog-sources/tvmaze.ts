@@ -53,6 +53,11 @@ type TvmazeSeason = {
   episodeOrder?: number | null;
 };
 
+export type TvmazeEpisode = {
+  type?: string | null;
+  airstamp?: string | null;
+};
+
 export type TvmazeShow = {
   id?: number | null;
   name?: string | null;
@@ -73,6 +78,7 @@ export type TvmazeShow = {
   } | null;
   _embedded?: {
     seasons?: TvmazeSeason[] | null;
+    episodes?: TvmazeEpisode[] | null;
   } | null;
 };
 
@@ -135,6 +141,28 @@ function countEpisodes(seasons: TvmazeSeason[] | null | undefined): number | nul
   return counted ? total : null;
 }
 
+// Regular episodes (no specials) that have aired by `now`.
+export function countAiredEpisodes(episodes: TvmazeEpisode[], now = Date.now()): number {
+  let aired = 0;
+  for (const episode of episodes) {
+    const airedAt = episode.airstamp ? Date.parse(episode.airstamp) : NaN;
+    if ((episode.type ?? 'regular') === 'regular' && airedAt <= now) {
+      aired += 1;
+    }
+  }
+  return aired;
+}
+
+// Season episode orders count announced episodes too, so a running show with
+// its episode list embedded counts only the ones that have aired.
+function showEpisodeCount(show: TvmazeShow, releaseStatus: ReleaseStatus | null): number | null {
+  const episodes = show._embedded?.episodes;
+  if (releaseStatus === 'releasing' && episodes?.length) {
+    return countAiredEpisodes(episodes) || null;
+  }
+  return countEpisodes(show._embedded?.seasons);
+}
+
 export function mapShow(show: TvmazeShow | null | undefined): NewCatalogItem | null {
   const title = show?.name?.trim();
   const coverImageUrl = show?.image?.original || show?.image?.medium || null;
@@ -143,12 +171,13 @@ export function mapShow(show: TvmazeShow | null | undefined): NewCatalogItem | n
     return null;
   }
 
+  const releaseStatus = mapReleaseStatus(show?.status);
   return {
     title,
     mediaType: 'tv',
     coverImageUrl,
-    releaseStatus: mapReleaseStatus(show?.status),
-    totalEpisodes: countEpisodes(show._embedded?.seasons),
+    releaseStatus,
+    totalEpisodes: showEpisodeCount(show, releaseStatus),
     globalRating: scoreOutOfTen(show.rating?.average),
     season: seasonFromIsoDate(show.premiered),
     releaseDate: isoDateFromLooseDate(show.premiered),
@@ -215,7 +244,7 @@ export async function hydrateTvmazeEntry(entry: NewCatalogItem): Promise<NewCata
   }
 
   const show = (await fetchJson(
-    `https://api.tvmaze.com/shows/${encodeURIComponent(entry.externalId)}?embed=seasons`,
+    `https://api.tvmaze.com/shows/${encodeURIComponent(entry.externalId)}?embed[]=seasons&embed[]=episodes`,
   )) as TvmazeShow;
   const mapped = mapShow(show);
   return mapped ? { ...entry, ...mapped, title: entry.title } : entry;

@@ -212,3 +212,17 @@ export async function saveCatalogEntry(entry: NewCatalogItem): Promise<CatalogIt
   const [updated] = await db.update(catalog).set(next).where(eq(catalog.id, found.id)).returning();
   return updated ?? found;
 }
+
+export type CatalogCountUpdate = Pick<CatalogItem, 'id' | 'totalEpisodes' | 'releaseStatus'>;
+
+// Writes refreshed episode counts and release statuses. Returns how many rows changed.
+export async function updateCatalogCounts(updates: CatalogCountUpdate[]): Promise<number> {
+  for (const { id, totalEpisodes, releaseStatus } of updates) {
+    await db.update(catalog).set({ totalEpisodes, releaseStatus }).where(eq(catalog.id, id));
+  }
+  if (updates.length > 0 && cachedCatalog) {
+    const byId = new Map(updates.map((update) => [update.id, update]));
+    cachedCatalog = cachedCatalog.map((row) => ({ ...row, ...byId.get(row.id) }));
+  }
+  return updates.length;
+}

@@ -33,6 +33,7 @@ import {
 import { libraryProgress, type LibraryProgress } from '@/lib/library-progress';
 import { catalogKey, sortEntries } from '@/lib/media-sort';
 import { libraryCountLabel, STATUS_LABELS } from '@/lib/status-labels';
+import { refreshAiringCounts, useCatalogVersion } from '@/lib/airing-refresh';
 import { useDataVersion } from '@/lib/sync';
 
 function indexCatalog(rows: CatalogItem[]): Map<string, CatalogItem> {
@@ -56,7 +57,11 @@ export default function LibraryScreen() {
   // Reload on every write, even while hidden behind a pushed screen. Focus fires
   // only after the back animation ends, so reloading then shows stale rows first.
   const dataVersion = useDataVersion();
-  const refreshControl = useSyncRefreshControl();
+  // Pulling to refresh also re-checks aired episode counts right away.
+  const refreshAiring = useCallback(() => refreshAiringCounts({ force: true }), []);
+  const refreshControl = useSyncRefreshControl(refreshAiring);
+  // Bumped when a background refresh updates aired counts.
+  const catalogVersion = useCatalogVersion();
   useEffect(() => {
     let cancelled = false;
 
@@ -97,7 +102,9 @@ export default function LibraryScreen() {
       return () => {
         cancelled = true;
       };
-    }, []),
+      // catalogVersion: reload while focused when aired counts are refreshed.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [catalogVersion]),
   );
 
   const visibleItems = items.filter(

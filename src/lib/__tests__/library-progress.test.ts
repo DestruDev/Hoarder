@@ -50,7 +50,7 @@ describe('libraryProgress', () => {
     expect(progress?.canIncrement).toBe(false);
   });
 
-  it('marks airing titles as aired and keeps + on when caught up', () => {
+  it('marks airing titles as aired and turns + off when caught up', () => {
     const progress = libraryProgress(item({ currentEpisodes: 1180 }), {
       releaseStatus: 'releasing',
       totalEpisodes: 1180,
@@ -60,7 +60,7 @@ describe('libraryProgress', () => {
     expect(progress).toMatchObject({
       label: '1180 / 1180 eps aired · Caught up',
       fraction: 1,
-      canIncrement: true,
+      canIncrement: false,
     });
   });
 

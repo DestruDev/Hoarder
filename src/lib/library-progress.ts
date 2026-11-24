@@ -17,7 +17,7 @@ export type LibraryProgress = {
   fraction: number | null;
   // Row text once some progress is logged; null means keep the usual label.
   label: string | null;
-  // False once a finished title is at its last episode, chapter or page.
+  // False once at the last episode, chapter or page (aired so far, if airing).
   canIncrement: boolean;
   // What one tap of + adds, for screen readers: "episode", "chapter", "page".
   unit: string;
@@ -93,8 +93,9 @@ export function libraryProgress(
     releasing,
     fraction: total == null ? null : Math.min(1, current / total),
     label,
-    // Airing counts lag behind new releases, so never block + on those.
-    canIncrement: total == null || releasing || current < total,
+    // Stops at the total, including the aired count for airing titles (kept
+    // current by the airing refresh, so a new episode re-enables it).
+    canIncrement: total == null || current < total,
     unit: units.singular,
   };
 }

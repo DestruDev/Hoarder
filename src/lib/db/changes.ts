@@ -15,3 +15,26 @@ export function notifyLocalWrite(): void {
     listener();
   }
 }
+
+// Catalog rows aren't synced, so they have their own signal: background refreshes
+// (like aired episode counts) call this so open screens reload the catalog.
+const catalogListeners = new Set<Listener>();
+let catalogVersion = 0;
+
+export function onCatalogWrite(listener: Listener): () => void {
+  catalogListeners.add(listener);
+  return () => {
+    catalogListeners.delete(listener);
+  };
+}
+
+export function getCatalogVersion(): number {
+  return catalogVersion;
+}
+
+export function notifyCatalogWrite(): void {
+  catalogVersion += 1;
+  for (const listener of catalogListeners) {
+    listener();
+  }
+}
