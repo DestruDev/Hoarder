@@ -23,6 +23,7 @@ export async function getProfile(): Promise<Profile> {
     description: row?.description ?? null,
     avatarUrl: row?.avatarUrl ?? null,
     favoriteItemIds: parseFavoriteIds(row?.favoriteItemIds),
+    bannerUrl: row?.bannerUrl ?? null,
   };
 }
 
@@ -32,6 +33,7 @@ export async function saveProfile(input: Profile): Promise<Profile> {
     description: normalize(input.description),
     avatarUrl: normalize(input.avatarUrl),
     favoriteItemIds: parseFavoriteIds(input.favoriteItemIds.join(',')),
+    bannerUrl: normalize(input.bannerUrl),
   };
   const favoriteItemIds = nextProfile.favoriteItemIds.length > 0 ? nextProfile.favoriteItemIds.join(',') : null;
 
@@ -44,6 +46,7 @@ export async function saveProfile(input: Profile): Promise<Profile> {
       description: nextProfile.description,
       avatarUrl: nextProfile.avatarUrl,
       favoriteItemIds,
+      bannerUrl: nextProfile.bannerUrl,
       updatedAt,
     })
     .onConflictDoUpdate({
@@ -53,6 +56,7 @@ export async function saveProfile(input: Profile): Promise<Profile> {
         description: nextProfile.description,
         avatarUrl: nextProfile.avatarUrl,
         favoriteItemIds,
+        bannerUrl: nextProfile.bannerUrl,
         updatedAt,
       },
     });

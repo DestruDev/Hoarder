@@ -7,12 +7,15 @@ import { useColors } from '@/components/theme-colors';
 type ProfileAvatarProps = {
   uri: string | null;
   size?: number;
+  // A ring of the page's background around the picture, this thick, to set it
+  // off where it overlaps a banner. Adds to the size.
+  ring?: number;
 };
 
-export function ProfileAvatar({ uri, size = 32 }: ProfileAvatarProps) {
+export function ProfileAvatar({ uri, size = 32, ring = 0 }: ProfileAvatarProps) {
   const colors = useColors();
 
-  return (
+  const picture = (
     <View
       style={{
         width: size,
@@ -28,6 +31,15 @@ export function ProfileAvatar({ uri, size = 32 }: ProfileAvatarProps) {
       ) : (
         <Ionicons name="person" size={size * 0.6} color={colors.text} />
       )}
+    </View>
+  );
+
+  if (ring <= 0) {
+    return picture;
+  }
+  return (
+    <View style={{ padding: ring, borderRadius: size / 2 + ring, backgroundColor: colors.background }}>
+      {picture}
     </View>
   );
 }

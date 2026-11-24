@@ -9,7 +9,7 @@ import type { AvatarSource } from '@/lib/avatar';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-// Bottom menu for your avatar: choose from photos, take one, or remove it. (A
+// Bottom menu for your avatar or banner: choose from photos, take one, or remove it. (A
 // custom menu rather than Alert, which allows only three buttons on Android.)
 //
 // The chosen action runs only after the menu has finished closing: iOS silently
@@ -17,12 +17,15 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 // on screen or animating away.
 export function AvatarMenu({
   visible,
+  title = 'Profile Picture',
   hasAvatar,
   onPick,
   onRemove,
   onClose,
 }: {
   visible: boolean;
+  title?: string;
+  // Whether there's a photo to remove.
   hasAvatar: boolean;
   onPick: (source: AvatarSource) => void;
   onRemove: () => void;
@@ -98,7 +101,7 @@ export function AvatarMenu({
             paddingLeft: insets.left,
             paddingRight: insets.right,
           }}>
-          <Text style={{ textAlign: 'center', fontWeight: '600', paddingVertical: 10 }}>Profile Picture</Text>
+          <Text style={{ textAlign: 'center', fontWeight: '600', paddingVertical: 10 }}>{title}</Text>
           <View style={{ height: 1, backgroundColor: colors.border }} />
           <Option icon="images-outline" label="Choose from photos" onPress={() => choose(() => onPick('library'))} />
           <Option icon="camera-outline" label="Take photo" onPress={() => choose(() => onPick('camera'))} />

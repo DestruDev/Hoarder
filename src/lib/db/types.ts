@@ -102,6 +102,7 @@ export type Profile = {
   avatarUrl: string | null;
   // Item sync_ids, in display order, at most PROFILE_FAVORITE_LIMIT.
   favoriteItemIds: string[];
+  bannerUrl: string | null;
 };
 
 export const PROFILE_FAVORITE_LIMIT = 5;

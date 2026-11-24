@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 
 import { useAuth } from '@/components/auth-provider';
 import { ProfileAvatar } from '@/components/profile-avatar';
+import { BANNER_AVATAR_OVERLAP, BANNER_AVATAR_RING, ProfileBanner } from '@/components/profile-banner';
 import { ProfileFavorites, resolveFavorites } from '@/components/profile-favorites';
 import { ProfileStats } from '@/components/profile-stats';
 import { ActivityRow, FollowButton, FollowCounts } from '@/components/social';
@@ -102,12 +103,26 @@ export default function UserScreen() {
         ListHeaderComponent={
           <View>
             <View style={{ paddingVertical: 16, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              {/* Shown like the avatar, even on private accounts. */}
+              {profile?.bannerUrl ? <ProfileBanner uri={profile.bannerUrl} /> : null}
               {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
               {!profile && !error ? <ActivityIndicator color={colors.text} /> : null}
               {profile ? (
                 <>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <ProfileAvatar uri={profile.avatarUrl} size={64} />
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      // With a banner the picture rises into it; bottom-aligned,
+                      // the name and Follow button stay below the banner.
+                      alignItems: profile.bannerUrl ? 'flex-end' : 'center',
+                      gap: 12,
+                      marginTop: profile.bannerUrl ? -(12 + BANNER_AVATAR_OVERLAP) : 0,
+                    }}>
+                    <ProfileAvatar
+                      uri={profile.avatarUrl}
+                      size={64}
+                      ring={profile.bannerUrl ? BANNER_AVATAR_RING : 0}
+                    />
                     <View style={{ flex: 1, gap: 2 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <Text style={{ fontSize: 18, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>

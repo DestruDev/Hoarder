@@ -239,6 +239,13 @@
       "when": 1794549600000,
       "tag": "0033_app_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1794636000000,
+      "tag": "0034_profile_banner",
+      "breakpoints": true
     }
   ]
 }

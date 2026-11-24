@@ -53,6 +53,7 @@ export type PublicProfile = {
   joinedMonth: string | null;
   // Favorite item sync_ids in order; resolve against getUserLibrary.
   favoriteItemIds: string[];
+  bannerUrl: string | null;
 };
 
 // Another user's library row, as get_user_library returns it (no notes).
@@ -373,6 +374,8 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile> {
     joined_month?: string | null;
     // Absent until the profile-favorites migration is applied.
     favorite_item_ids?: string | null;
+    // Absent until the profile-banner migration is applied.
+    banner_url?: string | null;
   };
 
   return {
@@ -387,6 +390,7 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile> {
     isPrivate: row.is_private ?? true,
     joinedMonth: row.joined_month ?? null,
     favoriteItemIds: parseFavoriteIds(row.favorite_item_ids),
+    bannerUrl: row.banner_url ?? null,
   };
 }
 

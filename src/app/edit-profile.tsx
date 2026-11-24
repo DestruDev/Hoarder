@@ -1,11 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, Modal, Pressable, View } from 'react-native';
 
 import { useAuth } from '@/components/auth-provider';
 import { EditSheet, type EditSheetHandle } from '@/components/edit-sheet';
 import { MediaCover, MediaRow } from '@/components/media-cover';
+import { useProfilePhotoMenu } from '@/components/profile-photo-menu';
 import { ScreenScrollView, Text, TextInput } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
 import { getItems, getProfile, PROFILE_FAVORITE_LIMIT, saveProfile, type Item } from '@/lib/db';
@@ -18,11 +20,13 @@ import {
   USERNAME_PATTERN,
   USERNAME_RULES,
 } from '@/lib/social';
+import { useDataVersion } from '@/lib/sync';
 
-// Profile → pen: name, username, bio and favorites, in the same sheet as the media
-// editor. The picture changes by tapping it on the Profile tab. Name, bio and
-// favorites are local and synced; the username lives only in
-// Supabase, so it needs a connection to load and save.
+// Profile → pen: banner, name, username, bio and favorites, in the same sheet as
+// the media editor. The picture changes by tapping it on the Profile tab. The
+// banner uploads as soon as it's cropped (it doesn't wait for ✓). Name, bio and
+// favorites are local and synced; the username lives only in Supabase, so it
+// needs a connection to load and save.
 export default function EditProfileScreen() {
   const colors = useColors();
   const router = useRouter();
@@ -42,6 +46,25 @@ export default function EditProfileScreen() {
   const [usernameNote, setUsernameNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  const photoMenu = useProfilePhotoMenu(setError);
+
+  // The banner saves on its own (crop screen, or removing it), which bumps the
+  // data version; re-read just the banner so typed edits stay.
+  const dataVersion = useDataVersion();
+  useEffect(() => {
+    let cancelled = false;
+    getProfile()
+      .then((row) => {
+        if (!cancelled) {
+          setBannerUrl(row.bannerUrl);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [dataVersion]);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,8 +123,8 @@ export default function EditProfileScreen() {
     });
   }, [favoriteIds, library]);
 
-  // Re-reads the stored profile so the picture (changed by tapping it on the
-  // Profile tab, or synced from another device) is kept as it is now.
+  // Re-reads the stored profile so the picture and banner (saved on their own,
+  // or synced from another device) are kept as they are now.
   async function profileInput() {
     return {
       ...(await getProfile()),
@@ -184,7 +207,71 @@ export default function EditProfileScreen() {
           keyboardDismissMode="interactive"
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 120 }}>
-          <Text style={{ color: colors.textMuted }}>Name</Text>
+          <Text style={{ color: colors.textMuted }}>Banner</Text>
+          {bannerUrl ? (
+            <Pressable
+              onPress={() => photoMenu.open('banner', true)}
+              disabled={photoMenu.busy === 'banner'}
+              accessibilityRole="button"
+              accessibilityLabel="Change banner"
+              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+              <Image
+                source={{ uri: bannerUrl }}
+                style={{ width: '100%', aspectRatio: 3, borderRadius: 10, backgroundColor: colors.surface }}
+                contentFit="cover"
+                transition={150}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 8,
+                  bottom: 8,
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.surface,
+                  borderWidth: 2,
+                  borderColor: colors.background,
+                }}>
+                <Ionicons name="camera" size={13} color={colors.text} />
+              </View>
+              {photoMenu.busy === 'banner' ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.overlay,
+                  }}>
+                  <ActivityIndicator color={colors.text} />
+                </View>
+              ) : null}
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => photoMenu.open('banner', false)}
+              accessibilityRole="button"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                paddingVertical: 12,
+                borderRadius: 10,
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: colors.border,
+              }}>
+              <Ionicons name="image-outline" size={18} color={colors.text} />
+              <Text>Add banner</Text>
+            </Pressable>
+          )}
+
+          <Text style={{ color: colors.textMuted, marginTop: 6 }}>Name</Text>
           <TextInput value={name} onChangeText={setName} placeholder="Profile name" autoCapitalize="words" />
 
           <Text style={{ color: colors.textMuted, marginTop: 6 }}>Username</Text>
@@ -313,6 +400,7 @@ export default function EditProfileScreen() {
           setPickerOpen(false);
         }}
       />
+      {photoMenu.menu}
     </EditSheet>
   );
 }

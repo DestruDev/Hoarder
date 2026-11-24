@@ -5,15 +5,22 @@ import type { CropRect, Size } from '@/lib/avatar-crop';
 import { getProfile, saveProfile } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
 
-// Profile pictures: picked from the photo library or camera, cropped on our own
-// crop screen (app/crop-avatar.tsx), shrunk to 512px JPEG, uploaded to the public `avatars` bucket as
-// <uid>/avatar.jpg (supabase/migrations/20261108000002_avatars.sql), and saved
-// as the profile's avatar_url, which syncs like any other profile field.
+// Profile pictures and banners: picked from the photo library or camera, cropped
+// on our own crop screen (app/crop-avatar.tsx), shrunk to a JPEG, uploaded to the
+// public `avatars` bucket as <uid>/avatar.jpg or <uid>/banner.jpg
+// (supabase/migrations/20261108000002_avatars.sql), and saved as the profile's
+// avatar_url or banner_url, which sync like any other profile field.
 
 const BUCKET = 'avatars';
-const SIZE = 512;
 
 export type AvatarSource = 'library' | 'camera';
+export type ProfilePhotoKind = 'avatar' | 'banner';
+
+// Output size and where each kind lives. Banners are 3:1.
+export const PROFILE_PHOTOS = {
+  avatar: { file: 'avatar.jpg', width: 512, height: 512, field: 'avatarUrl', noun: 'profile picture' },
+  banner: { file: 'banner.jpg', width: 1500, height: 500, field: 'bannerUrl', noun: 'banner' },
+} as const;
 
 // Returns the picked image's local uri, or null if cancelled.
 export async function pickAvatarImage(source: AvatarSource): Promise<string | null> {
@@ -46,13 +53,13 @@ function client() {
   return supabase;
 }
 
-async function avatarPath(): Promise<string> {
+async function photoPath(kind: ProfilePhotoKind): Promise<string> {
   const { data } = await client().auth.getSession();
   const userId = data.session?.user.id;
   if (!userId) {
-    throw new Error('Sign in to change your profile picture.');
+    throw new Error(`Sign in to change your ${PROFILE_PHOTOS[kind].noun}.`);
   }
-  return `${userId}/avatar.jpg`;
+  return `${userId}/${PROFILE_PHOTOS[kind].file}`;
 }
 
 function base64ToBytes(base64: string): Uint8Array {
@@ -64,9 +71,9 @@ function base64ToBytes(base64: string): Uint8Array {
   return bytes;
 }
 
-async function setProfileAvatar(avatarUrl: string | null): Promise<void> {
+async function setProfilePhoto(kind: ProfilePhotoKind, url: string | null): Promise<void> {
   const current = await getProfile();
-  await saveProfile({ ...current, avatarUrl });
+  await saveProfile({ ...current, [PROFILE_PHOTOS[kind].field]: url });
 }
 
 // The photo's size as the crop screen and the cropper see it (orientation applied).
@@ -75,19 +82,21 @@ export async function measureImage(localUri: string): Promise<Size> {
   return { width: rendered.width, height: rendered.height };
 }
 
-// Crops the image to `crop` (a square, in the photo's pixels), uploads it as the
-// signed-in user's avatar and saves it to the profile. Returns the new URL.
-export async function uploadAvatar(localUri: string, crop: CropRect): Promise<string> {
+// Crops the image to `crop` (in the photo's pixels, already the kind's shape),
+// uploads it as the signed-in user's avatar or banner and saves it to the
+// profile. Returns the new URL.
+export async function uploadProfilePhoto(kind: ProfilePhotoKind, localUri: string, crop: CropRect): Promise<string> {
+  const { width, height } = PROFILE_PHOTOS[kind];
   const rendered = await ImageManipulator.manipulate(localUri)
     .crop(crop)
-    .resize({ width: SIZE, height: SIZE })
+    .resize({ width, height })
     .renderAsync();
   const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
   if (!saved.base64) {
     throw new Error("Couldn't read the picture.");
   }
 
-  const path = await avatarPath();
+  const path = await photoPath(kind);
   const storage = client().storage.from(BUCKET);
   const { error } = await storage.upload(path, base64ToBytes(saved.base64), {
     contentType: 'image/jpeg',
@@ -99,15 +108,15 @@ export async function uploadAvatar(localUri: string, crop: CropRect): Promise<st
 
   // Same path every time, so bust image caches with a version param.
   const url = `${storage.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
-  await setProfileAvatar(url);
+  await setProfilePhoto(kind, url);
   return url;
 }
 
-export async function removeAvatar(): Promise<void> {
-  const path = await avatarPath();
+export async function removeProfilePhoto(kind: ProfilePhotoKind): Promise<void> {
+  const path = await photoPath(kind);
   const { error } = await client().storage.from(BUCKET).remove([path]);
   if (error) {
-    throw new Error(error.message || 'Failed to remove picture');
+    throw new Error(error.message || `Failed to remove ${PROFILE_PHOTOS[kind].noun}`);
   }
-  await setProfileAvatar(null);
+  await setProfilePhoto(kind, null);
 }

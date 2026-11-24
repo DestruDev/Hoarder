@@ -1,19 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useLayoutEffect, useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { useAppSettings } from '@/components/app-settings';
 import { useAuth } from '@/components/auth-provider';
-import { AvatarMenu } from '@/components/avatar-menu';
 import { ProfileAvatar } from '@/components/profile-avatar';
+import { BANNER_AVATAR_OVERLAP, BANNER_AVATAR_RING, ProfileBanner } from '@/components/profile-banner';
 import { ProfileFavorites, resolveFavorites } from '@/components/profile-favorites';
+import { useProfilePhotoMenu } from '@/components/profile-photo-menu';
 import { ProfileStats } from '@/components/profile-stats';
 import { FollowCounts } from '@/components/social';
 import { useSyncRefreshControl } from '@/components/sync-refresh-control';
 import { ScreenScrollView, Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
-import { pickAvatarImage, removeAvatar, type AvatarSource } from '@/lib/avatar';
 import { getProfile, type Profile } from '@/lib/db';
 import { getPublicProfile, joinedLabel, type PublicProfile } from '@/lib/social';
 import { useDataVersion, useSyncVersion } from '@/lib/sync';
@@ -24,13 +23,14 @@ const emptyProfile: Profile = {
   description: null,
   avatarUrl: null,
   favoriteItemIds: [],
+  bannerUrl: null,
 };
+
 
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const router = useRouter();
   const colors = useColors();
-  const { colorScheme } = useAppSettings();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   // Online-only: username and follow counts live in Supabase, not SQLite.
@@ -38,8 +38,13 @@ export default function ProfileScreen() {
   const [social, setSocial] = useState<PublicProfile | null>(null);
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [error, setError] = useState<string | null>(null);
-  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
-  const [avatarBusy, setAvatarBusy] = useState(false);
+  // The banner is changed in Edit Profile; the picture by tapping it here.
+  const photoMenu = useProfilePhotoMenu(setError);
+  const avatarBusy = photoMenu.busy === 'avatar';
+  // With a banner, the picture rises into its bottom edge (ringed) and the text
+  // beside it starts below the banner.
+  const hasBanner = profile.bannerUrl != null;
+  const ring = hasBanner ? BANNER_AVATAR_RING : 0;
   // Local SQLite; recomputed on every write or sync, like Library.
   const { stats, library, catalog } = useProfileStats(userId, true);
   const dataVersion = useDataVersion();
@@ -113,72 +118,26 @@ export default function ProfileScreen() {
   // iOS: the native action sheet, whose callback runs only once it's fully gone.
   // The photo picker silently fails to open if any modal is still on screen, and
   // a React Native Modal can't reliably report when it's gone. Android: our menu.
-  function openAvatarMenu() {
-    if (Platform.OS !== 'ios') {
-      setAvatarMenuOpen(true);
-      return;
-    }
-
-    const hasAvatar = profile.avatarUrl != null;
-    const options = ['Choose from Photos', 'Take Photo', ...(hasAvatar ? ['Remove Photo'] : []), 'Cancel'];
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title: 'Profile Picture',
-        options,
-        cancelButtonIndex: options.length - 1,
-        destructiveButtonIndex: hasAvatar ? 2 : undefined,
-        userInterfaceStyle: colorScheme,
-      },
-      (index) => {
-        if (index === 0) {
-          void changeAvatar('library');
-        } else if (index === 1) {
-          void changeAvatar('camera');
-        } else if (hasAvatar && index === 2) {
-          void deleteAvatar();
-        }
-      },
-    );
-  }
-
-  async function changeAvatar(source: AvatarSource) {
-    try {
-      const uri = await pickAvatarImage(source);
-      if (uri) {
-        // The crop screen uploads; this tab reloads the profile when it's back.
-        setError(null);
-        router.push({ pathname: '/crop-avatar', params: { uri } });
-      }
-    } catch (avatarError: unknown) {
-      setError(avatarError instanceof Error ? avatarError.message : 'Failed to change profile picture');
-    }
-  }
-
-  async function deleteAvatar() {
-    setAvatarBusy(true);
-    try {
-      await removeAvatar();
-      setProfile((current) => ({ ...current, avatarUrl: null }));
-      setError(null);
-    } catch (avatarError: unknown) {
-      setError(avatarError instanceof Error ? avatarError.message : 'Failed to remove profile picture');
-    } finally {
-      setAvatarBusy(false);
-    }
-  }
-
   return (
     <ScreenScrollView
       refreshControl={refreshControl}
       // flexGrow fills the screen so pull-to-refresh works from anywhere.
       contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+      <ProfileBanner uri={profile.bannerUrl} />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: 12,
+          // Cancels the page's 12pt gap, then overlaps.
+          marginTop: hasBanner ? -(12 + BANNER_AVATAR_OVERLAP) : 0,
+        }}>
         <Pressable
-          onPress={openAvatarMenu}
+          onPress={() => photoMenu.open('avatar', profile.avatarUrl != null)}
           disabled={avatarBusy}
           accessibilityRole="button"
           accessibilityLabel="Change profile picture">
-          <ProfileAvatar uri={profile.avatarUrl} size={72} />
+          <ProfileAvatar uri={profile.avatarUrl} size={72} ring={ring} />
           <View
             style={{
               position: 'absolute',
@@ -199,8 +158,8 @@ export default function ProfileScreen() {
             <View
               style={{
                 position: 'absolute',
-                top: 0,
-                left: 0,
+                top: ring,
+                left: ring,
                 width: 72,
                 height: 72,
                 borderRadius: 36,
@@ -212,7 +171,7 @@ export default function ProfileScreen() {
             </View>
           ) : null}
         </Pressable>
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flex: 1, gap: 6, paddingTop: hasBanner ? BANNER_AVATAR_OVERLAP + 8 : 0 }}>
           {handle ? <Text style={{ color: colors.textMuted }}>{handle}</Text> : null}
           {profile.description ? <Text>{profile.description}</Text> : null}
           {joined ? <Text style={{ color: colors.textMuted, fontSize: 13 }}>{joined}</Text> : null}
@@ -233,14 +192,7 @@ export default function ProfileScreen() {
 
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
 
-      <AvatarMenu
-        visible={avatarMenuOpen}
-        hasAvatar={profile.avatarUrl != null}
-        onClose={() => setAvatarMenuOpen(false)}
-        // The menu closes itself before calling these.
-        onPick={(source) => void changeAvatar(source)}
-        onRemove={() => void deleteAvatar()}
-      />
+      {photoMenu.menu}
     </ScreenScrollView>
   );
 }

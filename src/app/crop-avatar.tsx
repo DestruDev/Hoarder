@@ -8,12 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/themed';
 import { useColors } from '@/components/theme-colors';
-import { measureImage, uploadAvatar } from '@/lib/avatar';
+import { measureImage, PROFILE_PHOTOS, uploadProfilePhoto, type ProfilePhotoKind } from '@/lib/avatar';
 import { clampOffset, clampZoom, coverScale, cropRect, type Size } from '@/lib/avatar-crop';
 
-// Profile picture crop: the photo behind a circular window. Drag to move, pinch
-// to zoom; the photo always covers the circle. Choose crops exactly what's in
-// the circle (math in lib/avatar-crop.ts) and uploads it.
+// Profile picture or banner crop: the photo behind a window (a circle for the
+// picture, a wide 3:1 strip for the banner, picked by the `kind` param). Drag to
+// move, pinch to zoom; the photo always covers the window. Choose crops exactly
+// what's in the window (math in lib/avatar-crop.ts) and uploads it.
 export default function CropAvatarScreen() {
   const colors = useColors();
   const router = useRouter();
@@ -22,12 +23,23 @@ export default function CropAvatarScreen() {
   // (app/_layout.tsx), so it pads for the notch itself; Android draws it inside.
   const insets = Platform.OS === 'ios' ? safeArea : { ...safeArea, left: 0, right: 0 };
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const { uri } = useLocalSearchParams<{ uri: string }>();
-  // The circle fits the screen either way up: in landscape, height is the limit
+  const params = useLocalSearchParams<{ uri: string; kind?: string }>();
+  const uri = params.uri;
+  const kind: ProfilePhotoKind = params.kind === 'banner' ? 'banner' : 'avatar';
+  const banner = kind === 'banner';
+  // The window fits the screen either way up: in landscape, height is the limit
   // (minus the top bar, the hint below and some breathing room).
-  const viewport = Math.max(
-    160,
-    Math.min(windowWidth - insets.left - insets.right - 32, windowHeight - insets.top - insets.bottom - 140, 380),
+  const availableWidth = windowWidth - insets.left - insets.right - 32;
+  const availableHeight = windowHeight - insets.top - insets.bottom - 140;
+  const side = Math.max(160, Math.min(availableWidth, availableHeight, 380));
+  const aspect = PROFILE_PHOTOS[kind].width / PROFILE_PHOTOS[kind].height;
+  const bannerWidth = Math.max(240, Math.min(availableWidth, availableHeight * aspect, 720));
+  const viewport = useMemo(
+    () =>
+      banner
+        ? { width: bannerWidth, height: Math.round(bannerWidth / aspect) }
+        : { width: side, height: side },
+    [aspect, banner, bannerWidth, side],
   );
 
   const [size, setSize] = useState<Size | null>(null);
@@ -101,20 +113,21 @@ export default function CropAvatarScreen() {
     setBusy(true);
     setError(null);
     try {
-      await uploadAvatar(uri, cropRect(size, viewport, zoom.value, { x: offsetX.value, y: offsetY.value }));
+      await uploadProfilePhoto(kind, uri, cropRect(size, viewport, zoom.value, { x: offsetX.value, y: offsetY.value }));
       router.back();
     } catch (uploadError: unknown) {
-      setError(uploadError instanceof Error ? uploadError.message : 'Failed to upload picture');
+      setError(uploadError instanceof Error ? uploadError.message : `Failed to upload ${PROFILE_PHOTOS[kind].noun}`);
       setBusy(false);
     }
   }
 
-  // At zoom 1 the photo exactly covers the circle along its short side.
+  // At zoom 1 the photo exactly covers the window.
   const scale = size ? coverScale(size, viewport) : 1;
   const displayWidth = (size?.width ?? 0) * scale;
   const displayHeight = (size?.height ?? 0) * scale;
-  // Huge border around a circular hole = dimmed everywhere but the circle.
+  // Huge border around a hole = dimmed everywhere but the window.
   const ring = 2000;
+  const radius = banner ? 0 : viewport.width / 2;
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -152,13 +165,13 @@ export default function CropAvatarScreen() {
       <GestureDetector gesture={gesture}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {size ? (
-            <View style={{ width: viewport, height: viewport }}>
+            <View style={{ width: viewport.width, height: viewport.height }}>
               <Animated.View
                 style={[
                   {
                     position: 'absolute',
-                    left: (viewport - displayWidth) / 2,
-                    top: (viewport - displayHeight) / 2,
+                    left: (viewport.width - displayWidth) / 2,
+                    top: (viewport.height - displayHeight) / 2,
                     width: displayWidth,
                     height: displayHeight,
                   },
@@ -172,9 +185,9 @@ export default function CropAvatarScreen() {
                   position: 'absolute',
                   left: -ring,
                   top: -ring,
-                  width: viewport + ring * 2,
-                  height: viewport + ring * 2,
-                  borderRadius: viewport / 2 + ring,
+                  width: viewport.width + ring * 2,
+                  height: viewport.height + ring * 2,
+                  borderRadius: banner ? 0 : radius + ring,
                   borderWidth: ring,
                   borderColor: colors.overlay,
                 }}
@@ -184,7 +197,7 @@ export default function CropAvatarScreen() {
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  borderRadius: viewport / 2,
+                  borderRadius: radius,
                   borderWidth: 1,
                   borderColor: colors.border,
                 }}

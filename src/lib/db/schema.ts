@@ -49,6 +49,8 @@ export const profile = sqliteTable('profile', {
   avatarUrl: text('avatar_url'),
   // Up to 5 favorite item sync_ids, comma-separated, in display order.
   favoriteItemIds: text('favorite_item_ids'),
+  // Public URL of your banner photo (lib/avatar.ts), or null.
+  bannerUrl: text('banner_url'),
   updatedAt: text('updated_at'),
   // Local upload counter, stamped by triggers on every write (migration 0031).
   syncSeq: integer('sync_seq'),

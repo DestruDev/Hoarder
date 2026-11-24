@@ -47,3 +47,31 @@ describe('avatar crop', () => {
     expect(cropRect(landscape, VIEWPORT, 100, { x: 0, y: 0 }).width).toBe(750);
   });
 });
+
+describe('banner crop', () => {
+  // 3:1, like the profile banner.
+  const BANNER = { width: 360, height: 120 };
+
+  it('crops a full-width 3:1 strip from the middle of a landscape photo', () => {
+    // Width is the limit: 4000px across, so 4000 x 1333, centered vertically.
+    expect(cropRect(landscape, BANNER, 1, { x: 0, y: 0 })).toEqual({
+      originX: 0,
+      originY: 833,
+      width: 4000,
+      height: 1333,
+    });
+  });
+
+  it('slides up and down but not sideways at zoom 1', () => {
+    expect(maxOffset(landscape, BANNER, 1)).toEqual({ x: 0, y: 75 });
+    // Dragging the photo all the way down shows its top edge.
+    expect(cropRect(landscape, BANNER, 1, { x: 0, y: 9999 }).originY).toBe(0);
+  });
+
+  it('keeps the 3:1 shape for a portrait photo', () => {
+    const portrait = { width: 3000, height: 4000 };
+    const rect = cropRect(portrait, BANNER, 2, { x: 0, y: 0 });
+    expect(rect.width / rect.height).toBeCloseTo(3, 1);
+    expect(rect.originX + rect.width).toBeLessThanOrEqual(portrait.width);
+  });
+});
