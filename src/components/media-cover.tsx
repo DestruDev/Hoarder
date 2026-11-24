@@ -30,6 +30,7 @@ export function usePosterSize(minColumns = POSTER_COLUMNS) {
     posterWidth,
     posterHeight: posterWidth * POSTER_ASPECT,
     posterGap: POSTER_GAP,
+    columns,
   };
 }
 

@@ -19,16 +19,34 @@ import { MediaFilterSheet } from './filter-sheet';
 // Provides the search and filter state and renders the filter menu for the
 // current tab.
 
-export function MediaSearchRoot({ children, tab: tabOverride }: { children: ReactNode; tab?: string }) {
+export function MediaSearchRoot({
+  children,
+  tab: tabOverride,
+  initialFilters,
+  initialQuery,
+}: {
+  children: ReactNode;
+  tab?: string;
+  // Starting filters for this tab, e.g. a "See all" page opening on one type.
+  // Read once on mount.
+  initialFilters?: Partial<BrowseFilters>;
+  // Starts with the search bar open on this text. Read once on mount.
+  initialQuery?: string;
+}) {
   const routeTab = useActiveTab();
   const tab = tabOverride ?? routeTab;
-  const [isSearching, setIsSearching] = useState(false);
-  const [query, setQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(() => Boolean(initialQuery?.trim()));
+  const [query, setQuery] = useState(() => initialQuery?.trim() ?? '');
   const [feedFilter, setFeedFilter] = useState<FeedFilter>([]);
-  const [browse, setBrowse] = useState<Record<BrowseTab, BrowseFilters>>(() => ({
-    library: defaultBrowseFilters('library'),
-    explore: defaultBrowseFilters('explore'),
-  }));
+  const [browse, setBrowse] = useState<Record<BrowseTab, BrowseFilters>>(() => {
+    const initial = {
+      library: defaultBrowseFilters('library'),
+      explore: defaultBrowseFilters('explore'),
+    };
+    const startTab = browseTabFor(tab);
+    initial[startTab] = { ...initial[startTab], ...initialFilters };
+    return initial;
+  });
   const browseTab = browseTabFor(tab);
   const { filter, sort, statusFilter, releaseFilter, genreFilter, dateRules } = browse[browseTab];
   const [filterOpen, setFilterOpen] = useState(false);

@@ -199,6 +199,7 @@ function AppStack({ signedIn }: { signedIn: boolean }) {
           <Stack.Screen name="change-password" options={{ title: 'Change Password' }} />
           <Stack.Screen name="import/[source]" options={{ title: 'Import' }} />
           <Stack.Screen name="stats/[kind]" options={{ title: 'Stats' }} />
+          <Stack.Screen name="section/[id]" options={{ title: 'Explore' }} />
           <Stack.Screen name="list/[id]" options={{ title: 'Library', headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
