@@ -80,7 +80,7 @@ describe('libraryProgress', () => {
     );
     expect(progress).toMatchObject({
       field: 'currentChapters',
-      label: '27 ch read',
+      label: '27 ch. read',
       fraction: null,
       canIncrement: true,
     });
@@ -90,7 +90,7 @@ describe('libraryProgress', () => {
     const progress = libraryProgress(
       item({ mediaType: 'comic', mangaOrigin: 'japanese', currentChapters: 27, releaseStatus: 'releasing' }),
     );
-    expect(progress?.label).toBe('27 ch read · Ongoing');
+    expect(progress?.label).toBe('27 ch. read · Ongoing');
     expect(libraryProgress(item({ mediaType: 'book', currentPages: 40 }))?.label).toBe('40 pages read');
     expect(libraryProgress(item({ currentEpisodes: 1 }))?.label).toBe('1 ep watched');
   });

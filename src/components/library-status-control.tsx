@@ -56,7 +56,7 @@ function progressUnitLabel(tracksEpisodes: boolean, tracksChapters: boolean, tra
   }
 
   if (tracksChapters) {
-    return 'CH';
+    return 'CH.';
   }
 
   if (tracksPages) {

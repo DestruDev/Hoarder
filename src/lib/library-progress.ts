@@ -23,14 +23,14 @@ export type LibraryProgress = {
   unit: string;
 };
 
-// short: compact unit for "27 ch read" and "5 / 8 eps aired" style labels.
+// short: compact unit for "27 ch. read" and "5 / 8 eps aired" style labels.
 // done: what finishing one is called. released: what a release is called.
 const UNITS: Record<
   ProgressField,
   { singular: string; plural: string; short: [string, string]; done: string; released: string }
 > = {
   currentEpisodes: { singular: 'episode', plural: 'episodes', short: ['ep', 'eps'], done: 'watched', released: 'aired' },
-  currentChapters: { singular: 'chapter', plural: 'chapters', short: ['ch', 'ch'], done: 'read', released: 'released' },
+  currentChapters: { singular: 'chapter', plural: 'chapters', short: ['ch.', 'ch.'], done: 'read', released: 'released' },
   currentPages: { singular: 'page', plural: 'pages', short: ['page', 'pages'], done: 'read', released: 'released' },
 };
 
