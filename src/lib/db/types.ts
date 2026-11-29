@@ -120,6 +120,11 @@ export const COLLECTION_VIEWS = ['list', 'card'] as const;
 
 export type CollectionView = (typeof COLLECTION_VIEWS)[number];
 
+// How big Library rows (list view) and posters (card view) are; smaller fits more.
+export const LIBRARY_SIZES = ['large', 'medium', 'small'] as const;
+
+export type LibrarySize = (typeof LIBRARY_SIZES)[number];
+
 export const COLOR_SCHEMES = ['dark', 'light'] as const;
 
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
@@ -132,6 +137,7 @@ export type ThemeName = (typeof THEMES)[number];
 export type AppSettings = {
   ratingSystem: RatingSystem;
   libraryView: CollectionView;
+  librarySize: LibrarySize;
   exploreView: CollectionView;
   colorScheme: ColorScheme;
   theme: ThemeName;

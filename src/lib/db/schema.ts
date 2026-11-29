@@ -2,6 +2,7 @@ import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-or
 
 import type {
   CollectionView,
+  LibrarySize,
   ColorScheme,
   ComicOrigin,
   ItemStatus,
@@ -61,6 +62,8 @@ export const appSettings = sqliteTable('app_settings', {
   userId: text('user_id').unique(),
   ratingSystem: text('rating_system').notNull().$type<RatingSystem>(),
   libraryView: text('library_view').notNull().default('list').$type<CollectionView>(),
+  // How big Library rows and posters are (migration 0035).
+  librarySize: text('library_size').notNull().default('large').$type<LibrarySize>(),
   exploreView: text('explore_view').notNull().default('card').$type<CollectionView>(),
   colorScheme: text('color_scheme').notNull().default('dark').$type<ColorScheme>(),
   theme: text('theme').notNull().default('classic').$type<ThemeName>(),

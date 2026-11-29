@@ -9,6 +9,7 @@ import {
   type CollectionView,
   type ColorScheme,
   type ItemStatus,
+  type LibrarySize,
   type RatingSystem,
   type ThemeName,
 } from '@/lib/db';
@@ -18,6 +19,7 @@ import { useSyncVersion } from '@/lib/sync';
 type AppSettingsContextValue = AppSettings & {
   setRatingSystem: (ratingSystem: RatingSystem) => void;
   setLibraryView: (libraryView: CollectionView) => void;
+  setLibrarySize: (librarySize: LibrarySize) => void;
   setExploreView: (exploreView: CollectionView) => void;
   setColorScheme: (colorScheme: ColorScheme) => void;
   setTheme: (theme: ThemeName) => void;
@@ -72,6 +74,7 @@ export function AppSettingsProvider({ userId, children }: { userId: string | nul
       ...settings,
       setRatingSystem: (ratingSystem) => patchSettings({ ratingSystem }),
       setLibraryView: (libraryView) => patchSettings({ libraryView }),
+      setLibrarySize: (librarySize) => patchSettings({ librarySize }),
       setExploreView: (exploreView) => patchSettings({ exploreView }),
       setColorScheme: (colorScheme) => patchSettings({ colorScheme }),
       setTheme: (theme) => patchSettings({ theme }),

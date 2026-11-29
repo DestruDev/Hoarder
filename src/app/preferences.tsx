@@ -10,11 +10,13 @@ import { paletteFor, THEME_LABELS } from '@/constants/theme';
 import {
   COLLECTION_VIEWS,
   ITEM_STATUSES,
+  LIBRARY_SIZES,
   RATING_SYSTEMS,
   THEMES,
   type CollectionView,
   type ColorScheme,
   type ItemStatus,
+  type LibrarySize,
   type RatingSystem,
   type ThemeName,
 } from '@/lib/db';
@@ -40,6 +42,12 @@ const RATING_SYSTEM_LABELS: Record<RatingSystem, string> = {
 const COLLECTION_VIEW_LABELS: Record<CollectionView, string> = {
   list: 'List',
   card: 'Card',
+};
+
+const LIBRARY_SIZE_LABELS: Record<LibrarySize, string> = {
+  large: 'Large',
+  medium: 'Medium',
+  small: 'Small',
 };
 
 function ChoiceRow<T extends string>({
@@ -269,6 +277,8 @@ export default function PreferencesScreen() {
     setRatingSystem,
     libraryView,
     setLibraryView,
+    librarySize,
+    setLibrarySize,
     exploreView,
     setExploreView,
     colorScheme,
@@ -336,6 +346,15 @@ export default function PreferencesScreen() {
               title: COLLECTION_VIEW_LABELS[view],
             }))}
             onChange={setLibraryView}
+          />
+          <ChoiceRow
+            label="Entry size"
+            value={librarySize}
+            options={LIBRARY_SIZES.map((size) => ({
+              id: size,
+              title: LIBRARY_SIZE_LABELS[size],
+            }))}
+            onChange={setLibrarySize}
           />
           <ChoiceRow
             label="Rating system"

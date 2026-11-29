@@ -6,11 +6,13 @@ import { db } from './client';
 import { appSettings } from './schema';
 import {
   ITEM_STATUSES,
+  LIBRARY_SIZES,
   THEMES,
   type AppSettings,
   type CollectionView,
   type ColorScheme,
   type ItemStatus,
+  type LibrarySize,
   type RatingSystem,
   type ThemeName,
 } from './types';
@@ -18,6 +20,7 @@ import {
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   ratingSystem: 'decimal',
   libraryView: 'list',
+  librarySize: 'large',
   exploreView: 'card',
   colorScheme: 'dark',
   theme: 'classic',
@@ -33,6 +36,10 @@ function normalizeCollectionView(
   fallback: CollectionView,
 ): CollectionView {
   return value === 'list' || value === 'card' ? value : fallback;
+}
+
+function normalizeLibrarySize(value: string | null | undefined): LibrarySize {
+  return LIBRARY_SIZES.find((size) => size === value) ?? DEFAULT_APP_SETTINGS.librarySize;
 }
 
 function normalizeColorScheme(value: string | null | undefined): ColorScheme {
@@ -60,6 +67,7 @@ function normalizeSettings(input: StoredSettings | null | undefined): AppSetting
   return {
     ratingSystem: normalizeRatingSystem(input?.ratingSystem),
     libraryView: normalizeCollectionView(input?.libraryView, DEFAULT_APP_SETTINGS.libraryView),
+    librarySize: normalizeLibrarySize(input?.librarySize),
     exploreView: normalizeCollectionView(input?.exploreView, DEFAULT_APP_SETTINGS.exploreView),
     colorScheme: normalizeColorScheme(input?.colorScheme),
     theme: normalizeTheme(input?.theme),
@@ -96,6 +104,7 @@ async function writeAppSettings(input: AppSettings, updatedAt: string): Promise<
       userId: getActiveUserId(),
       ratingSystem: nextSettings.ratingSystem,
       libraryView: nextSettings.libraryView,
+      librarySize: nextSettings.librarySize,
       exploreView: nextSettings.exploreView,
       colorScheme: nextSettings.colorScheme,
       theme: nextSettings.theme,
@@ -107,6 +116,7 @@ async function writeAppSettings(input: AppSettings, updatedAt: string): Promise<
       set: {
         ratingSystem: nextSettings.ratingSystem,
         libraryView: nextSettings.libraryView,
+        librarySize: nextSettings.librarySize,
         exploreView: nextSettings.exploreView,
         colorScheme: nextSettings.colorScheme,
         theme: nextSettings.theme,

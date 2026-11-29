@@ -152,9 +152,27 @@ function sortValue(entry: SortableEntry, key: SortKey): number | null {
   }
 }
 
-export function sortEntries<T>(list: T[], sort: MediaSort, toEntry: (value: T) => SortableEntry): T[] {
+// Ties (same score, same date, or both missing) keep the incoming order by
+// default, which Explore relies on (popularity). Pass tieBreak 'title' to order
+// them A–Z instead; libraries do, since their incoming order is date added and
+// titles added together (an import, say) would otherwise clump by type.
+export function sortEntries<T>(
+  list: T[],
+  sort: MediaSort,
+  toEntry: (value: T) => SortableEntry,
+  { tieBreak = 'original' }: { tieBreak?: 'original' | 'title' } = {},
+): T[] {
   const sign = sort.direction === 'asc' ? 1 : -1;
   const decorated = list.map((value, index) => ({ value, index, entry: toEntry(value) }));
+  const tie = (left: (typeof decorated)[number], right: (typeof decorated)[number]) => {
+    if (tieBreak === 'title') {
+      const byTitle = left.entry.title.localeCompare(right.entry.title, undefined, { sensitivity: 'base' });
+      if (byTitle !== 0) {
+        return byTitle;
+      }
+    }
+    return left.index - right.index;
+  };
 
   decorated.sort((left, right) => {
     if (sort.key === 'alphabetical') {
@@ -167,13 +185,13 @@ export function sortEntries<T>(list: T[], sort: MediaSort, toEntry: (value: T) =
 
     if (leftValue == null || rightValue == null) {
       if (leftValue == null && rightValue == null) {
-        return left.index - right.index;
+        return tie(left, right);
       }
 
       return leftValue == null ? 1 : -1;
     }
 
-    return leftValue === rightValue ? left.index - right.index : (leftValue - rightValue) * sign;
+    return leftValue === rightValue ? tie(left, right) : (leftValue - rightValue) * sign;
   });
 
   return decorated.map(({ value }) => value);

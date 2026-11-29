@@ -66,6 +66,29 @@ describe('sortEntries', () => {
     expect(titles(entries, { key: 'rating', direction: 'desc' })).toEqual(['First', 'Second', 'Third']);
   });
 
+  it('orders ties by title when asked, mixing media types', () => {
+    // Added in type batches (newest first), as an import would.
+    const entries = [
+      entry('Severance', { mediaType: 'tv', rating: 9 }),
+      entry('Breaking Bad', { mediaType: 'tv', rating: 9 }),
+      entry('Frieren', { rating: 9 }),
+      entry('Akira', { rating: 9 }),
+      entry('Monster', { rating: 10 }),
+      entry('Zeta'),
+      entry('Alpha'),
+    ];
+    const sorted = sortEntries(entries, { key: 'rating', direction: 'desc' }, (value) => value, { tieBreak: 'title' });
+    expect(sorted.map((value) => value.title)).toEqual([
+      'Monster',
+      'Akira',
+      'Breaking Bad',
+      'Frieren',
+      'Severance',
+      'Alpha',
+      'Zeta',
+    ]);
+  });
+
   it('sorts by date added and falls back to date added for last updated', () => {
     const entries = [
       entry('Old', { dateAdded: '2020-01-01T00:00:00.000Z' }),

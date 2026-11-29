@@ -117,7 +117,7 @@ function ProfileList() {
       title: row.title,
       library: row,
       catalog: catalogByKey.get(catalogKey(row)),
-    }));
+    }), { tieBreak: 'title' });
     return ITEM_STATUSES.map((status) => ({
       status,
       rows: sorted.filter((row) => row.status === status),
