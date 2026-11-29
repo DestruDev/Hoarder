@@ -166,7 +166,8 @@ function HeaderFacts({ media }: { media: MediaDetails }) {
 // (Stacked strips rather than a gradient view, which would need a native module.)
 function Backdrop({ uri }: { uri: string | null }) {
   const colors = useColors();
-  const strips = 12;
+  // Enough strips that the steps between them don't show as bands.
+  const strips = 40;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: colors.surface }}>
       {uri ? (
