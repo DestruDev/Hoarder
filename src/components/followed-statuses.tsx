@@ -89,24 +89,29 @@ export function FollowedStatuses({ media }: { media: TitleInfo }) {
       </Text>
       {entries.map((entry) => (
         <Link key={entry.userId} href={{ pathname: '/user/[id]', params: { id: entry.userId } }} asChild>
-          <Pressable
-            accessibilityRole="link"
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              paddingVertical: 8,
-              opacity: pressed ? 0.6 : 1,
-            })}>
-            <ProfileAvatar uri={entry.avatarUrl} size={36} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="itemTitle" numberOfLines={1}>
-                {displayNameFor(entry)}
-              </Text>
-              <Text variant="secondary" numberOfLines={1} style={{ color: colors.textMuted }}>
-                {statusLine(entry, media, formatScoreOutOfTen)}
-              </Text>
-            </View>
+          {/* Layout lives on the inner View: Link asChild drops a Pressable's
+              style when it's a function, which stacked the avatar above the name. */}
+          <Pressable accessibilityRole="link">
+            {({ pressed }) => (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingVertical: 8,
+                  opacity: pressed ? 0.6 : 1,
+                }}>
+                <ProfileAvatar uri={entry.avatarUrl} size={36} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text variant="itemTitle" numberOfLines={1}>
+                    {displayNameFor(entry)}
+                  </Text>
+                  <Text variant="secondary" numberOfLines={1} style={{ color: colors.textMuted }}>
+                    {statusLine(entry, media, formatScoreOutOfTen)}
+                  </Text>
+                </View>
+              </View>
+            )}
           </Pressable>
         </Link>
       ))}
