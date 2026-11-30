@@ -22,7 +22,8 @@ jobs:
       - name: Tests
         run: npm test
 
-  # Publishes the app to Expo (the shared Expo Go link) once the checks pass.
+  # Publishes the app to Expo once the checks pass. The installed APK (channel
+  # main, see eas.json) and the Expo Go link both pick it up.
   publish:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

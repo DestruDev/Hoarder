@@ -17,16 +17,25 @@ One list for everything you watch, read and play: TV, anime, movies, books, mang
 
 ## Try it (Android)
 
-1. Install **[Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent)** from the Play Store.
-2. Scan this code with Expo Go, or open the link below on your phone:
+**[Download Hoarder.apk](https://github.com/DestruDev/Hoarder/releases/latest/download/Hoarder.apk)**, or scan this code with your phone's camera:
 
-<img src="docs/expo-go-qr.svg" alt="QR code that opens Hoarder in Expo Go" width="200" />
+<img src="docs/apk-qr.svg" alt="QR code that downloads the Hoarder APK" width="200" />
+
+Open the downloaded file to install it. Android asks you to allow installs from your browser the first time, since the app isn't from the Play Store. Then create an account in the app to start your library.
+
+The app updates itself: every push to `main` that passes CI is published automatically, and the installed app picks it up on its next launch.
+
+<details>
+<summary>Alternative: open it in Expo Go</summary>
+
+Install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) and open this link on your phone. It needs the Expo Go build for SDK 54, so a newer Expo Go may not open it.
 
 ```
 exp://u.expo.dev/58d96731-b95e-473c-b373-69bd865278af?channel-name=main&runtime-version=exposdk:54.0.0
 ```
+</details>
 
-It always loads the latest version: every push to `main` that passes CI is published automatically. Create an account in the app to start your library. (On iPhone, Expo Go only opens projects for members of the Expo team.)
+On iPhone, see the screenshots above; Expo Go there only opens projects for members of the Expo team.
 
 ## Features
 
@@ -56,7 +65,7 @@ No API keys needed for any of them.
 
 - **Offline-first:** the app reads and writes a local SQLite database, so it works without a connection. A background sync reconciles it with Supabase (last write wins per row, soft deletes), so your library follows your account across devices. Design, conflict rules and trade-offs are in [docs/sync.md](docs/sync.md).
 - **Server:** Supabase handles auth, Postgres with row-level security, and storage for avatars and banners. Feed posts are written by a database trigger, so every client produces them the same way.
-- **CI/CD:** GitHub Actions type-checks, lints and tests every push. On `main`, it then publishes an [EAS Update](https://docs.expo.dev/eas-update/introduction/), which is what the Expo Go link above loads. A scheduled job keeps the free Supabase project from pausing.
+- **CI/CD:** GitHub Actions type-checks, lints and tests every push. On `main`, it then publishes an [EAS Update](https://docs.expo.dev/eas-update/introduction/), which the installed APK and the Expo Go link both load. The APK itself is built with [EAS Build](https://docs.expo.dev/build/introduction/) (`eas build -p android --profile preview`). A scheduled job keeps the free Supabase project from pausing.
 
 ## Stack
 
